@@ -5,6 +5,7 @@ import { ArrowRight, Flower2, Mail, Sprout, TrendingUp, ShieldCheck, UserPlus } 
 import { loadFarmState, saveFarmState } from '@/lib/farmState';
 import { isCloudConfigured, supabase } from '@/lib/supabase';
 import { signInCloud, signUpCloud } from '@/agrismart/lib/cloudSync';
+import { authMessage } from '@/agrismart/lib/authMessage';
 import { LanguageSelector, LocalizedContent } from '@/agrismart/i18n';
 
 interface Props {
@@ -12,10 +13,6 @@ interface Props {
   onLogin: (email: string | undefined, accountType: AccountType, demoMode?: boolean) => void;
   initialRegister?: boolean;
   initialAccountType?: AccountType;
-}
-
-function authMessage(error: unknown) {
-  return error instanceof Error ? error.message : 'Authentication failed. Check your Supabase Auth email settings.';
 }
 
 export function LoginPage({ onNavigate, onLogin, initialRegister = false, initialAccountType = 'farmer' }: Props) {

@@ -5,7 +5,7 @@ const auth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
 }));
 
-vi.mock('../agrismart/lib/supabase', () => ({
+vi.mock('./supabase', () => ({
   isCloudConfigured: true,
   supabase: { auth, from: vi.fn() },
 }));

@@ -1,6 +1,6 @@
 import type { FarmState } from './farmState';
 import type { AccountType } from '@/types';
-import { isCloudConfigured, supabase } from './supabase';
+import { isCloudConfigured, supabase } from '../../lib/supabase';
 
 export async function getCloudUser() {
   if (!isCloudConfigured || !supabase) return null;
