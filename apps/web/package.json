@@ -18,7 +18,8 @@
     "clsx": "^2.1.1",
     "framer-motion": "^14.7.1",
     "lucide-react": "^0.577.0",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
+    "onnxruntime-web": "^1.20.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-hook-form": "^7.71.1",
@@ -32,7 +33,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.2",
-    "eslint-config-next": "^16.4.3",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5"

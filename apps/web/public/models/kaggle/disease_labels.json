@@ -1,0 +1,41 @@
+{
+  "model_version": "kaggle-crop-classifier-v1",
+  "architecture": "MobileNetV3-Small",
+  "classes": [
+    "Cashew anthracnose",
+    "Cashew gumosis",
+    "Cashew healthy",
+    "Cashew leaf miner",
+    "Cashew red rust",
+    "Cassava bacterial blight",
+    "Cassava brown spot",
+    "Cassava green mite",
+    "Cassava healthy",
+    "Cassava mosaic",
+    "Maize fall armyworm",
+    "Maize grasshoper",
+    "Maize healthy",
+    "Maize leaf beetle",
+    "Maize leaf blight",
+    "Maize leaf spot",
+    "Maize streak virus",
+    "Tomato healthy",
+    "Tomato leaf blight",
+    "Tomato leaf curl",
+    "Tomato septoria leaf spot",
+    "Tomato verticulium wilt"
+  ],
+  "image_size": 224,
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  }
+}

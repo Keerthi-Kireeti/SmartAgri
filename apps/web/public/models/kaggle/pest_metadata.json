@@ -1,0 +1,44 @@
+{
+  "model_version": "kaggle-agropest12-yolov8n-v1",
+  "source_dataset": "rupankarmajumdar/crop-pests-dataset",
+  "source_url": "https://www.kaggle.com/datasets/rupankarmajumdar/crop-pests-dataset",
+  "dataset_version": "2",
+  "license": "MIT (Kaggle dataset metadata)",
+  "training_framework": "Ultralytics YOLOv8",
+  "training_framework_license": "AGPL-3.0; review deployment obligations or obtain a commercial license",
+  "class_names": [
+    "Ants",
+    "Bees",
+    "Beetles",
+    "Caterpillars",
+    "Earthworms",
+    "Earwigs",
+    "Grasshoppers",
+    "Moths",
+    "Slugs",
+    "Snails",
+    "Wasps",
+    "Weevils"
+  ],
+  "input_size": 640,
+  "input_name": "images",
+  "output_name": "output0",
+  "output_layout": "xyxy_score_class",
+  "output_shape": [
+    1,
+    300,
+    6
+  ],
+  "metrics": {
+    "metrics/precision(B)": 0.7650826679253094,
+    "metrics/recall(B)": 0.6637849804536419,
+    "metrics/mAP50(B)": 0.7181338464270658,
+    "metrics/mAP50-95(B)": 0.4143137351145897,
+    "fitness": 0.4143137351145897
+  },
+  "weights": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-all-20261117-151828\\pests\\pest_detector.onnx",
+  "training_checkpoint": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-v1-final\\detector\\ultralytics\\yolov8n\\weights\\best.pt",
+  "checkpoint_reused": true,
+  "device": "0",
+  "note": "The dataset does not identify crop species or diagnose plant diseases; source-image rights should be reviewed before commercial deployment."
+}

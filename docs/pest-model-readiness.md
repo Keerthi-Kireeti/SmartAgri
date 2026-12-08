@@ -1,44 +1,38 @@
-# FarmWiseAI pest-model readiness contract
+# FarmWiseAI image-model readiness contract
 
-This document defines the gate for replacing the current pest-detection demonstration with a real model. It does not claim that a model is trained or that any disease class is currently supported.
+This document records the current Kaggle-based image-screening implementation and the remaining gates before any diagnostic or production-accuracy claim. The browser runs exported ONNX artifacts; KaggleHub is only used to acquire training datasets.
 
-## Proposed baseline
+## Current model scope
 
-- Architecture: MobileNetV3-Small, pretrained on ImageNet and fine-tuned with reproducible training code.
-- Input: RGB image, resized and normalized to 224 × 224.
-- Inference format: ONNX Runtime behind a server-side endpoint.
-- Model outputs: crop classification, crop-specific condition classification, calibrated confidence, and a rejection reason.
-- Initial crop scope: rice, tomato, mango, chilli, and groundnut.
-- Required non-diagnosis outcomes: other crop, non-plant, unclear image, and unknown condition.
+- Crop-condition classifier: pretrained MobileNetV3-Small, 224 × 224 RGB input, trained on the Kaggle 22-folder dataset.
+- Visible-insect detector: YOLOv8n fine-tuned on AgroPest-12, letterboxed RGB input and ONNX NMS output with bounding boxes.
+- Browser inference: ONNX Runtime Web. The training scripts evaluate held-out test data and verify the exported model contract.
+- Crop-condition coverage: cashew, cassava, maize, and tomato. Some dataset folders are pest-labeled categories, not plant diseases.
+- Insect coverage: ants, bees, beetles, caterpillars, earthworms, earwigs, grasshoppers, moths, slugs, snails, wasps, and weevils.
+- Rice/Paddy: the RiceLeafDiseaseBD v3 candidate supplies six labels and is served as experimental only after an explicit low-quality override. Its date-held-out results were 50% accuracy and 0.36 macro-F1, with weak recall for several classes. The Kaggle classifier and insect detector do not supply rice disease labels. Bacterial leaf blight and other rice diseases remain unsupported.
+- Existing PlantVillage classifier remains available for potato and bell pepper.
 
-The proposed condition classes are only candidates until each class has trustworthy labeled data:
+These are dataset-label claims, not field-accuracy claims. See [the dataset registry](../ml/data/dataset_registry.md) and [coverage matrix](../ml/data/coverage_matrix.md).
 
-| Crop | Candidate classes |
-| --- | --- |
-| Rice | healthy, blast, brown spot, bacterial leaf blight |
-| Tomato | healthy, early blight, late blight, leaf mold |
-| Mango | healthy, anthracnose, powdery mildew |
-| Chilli | healthy, leaf curl symptoms, leaf spot |
-| Groundnut | healthy, tikka/late leaf spot, rust |
+## Data and split gates
 
-## Dataset gate
+The Kaggle class folders and detector splits are kept outside Git. The classifier creates deterministic train/validation/test splits and groups related filenames and exact-content duplicates so those images cannot cross partitions. The RiceLeafDiseaseBD v3 archive is also external and SHA-256 verified; training uses its 9,769 original images, excludes annotated/visualized copies, and groups images by the capture date in `Dataset metadata.xlsx` as well as by exact content. The fixed date holdouts are April 25, 2025 for validation and May 3, 2025 for test; all other capture dates are used for training. Its 8 cross-label exact-image conflict groups are excluded. The detector uses the provided train/valid/test splits. The downloaded Kaggle disease dataset contains 25,220 image files while its Kaggle description reports 24,881; this discrepancy needs investigation.
 
-PlantVillage is the reproducible baseline source. PlantDoc and crop-specific field datasets are required for field robustness. A class may be advertised only after its label definition, source licence, crop, geography, and minimum image count are recorded.
+The Kaggle dataset metadata reports CC0 for the classifier data and MIT for AgroPest-12. The detector dataset aggregates publicly available images, so underlying source-image terms must be reviewed before commercial deployment.
 
-Training and test splits must be grouped by source, farm, or collection session so near-duplicate images cannot cross the split. The final test set must contain unseen field-like images.
+## Rejection and interpretation limits
 
-## Rejection behavior
-
-The service must reject an image when quality checks fail, no supported crop is detected, the condition is outside the trained class set, or calibrated confidence/margin thresholds are not met. The response must say that no reliable diagnosis was made; it must not map an unknown image to the top softmax class.
+The classifier's softmax scores are uncalibrated. Crop mismatch is shown as “Needs expert review,” but the model does not yet reject non-plant, low-quality, or unknown-condition images reliably. The object detector reports only its 12 known classes; no detections do not establish that an image is pest-free. Neither output is a confirmed diagnosis or pesticide recommendation.
 
 ## Deployment gate
 
-Before enabling production inference, record:
+Before making a production accuracy or diagnostic claim, record:
 
-1. Per-class precision, recall, F1, confusion matrix, and calibration results.
+1. Per-class precision, recall, F1, confusion matrix, and calibration results on independently collected field images.
 2. Unknown/unclear rejection rate and false-accept rate.
-3. P50/P95 end-to-end latency, memory, cold start, and cost on the target host.
-4. Maximum accepted upload size and private-storage behavior.
-5. Model version, dataset version, preprocessing version, and prediction timestamp in the existing pest-report record.
+3. P50/P95 browser latency and memory on supported devices.
+4. Maximum accepted upload size and privacy/storage behavior.
+5. Model version, dataset version, preprocessing version, and prediction timestamp in the existing analysis record.
+6. Source-image license/provenance review for the aggregated insect dataset.
 
-Until all gates pass, the UI must remain explicitly demonstrational and must not present a disease or pest diagnosis.
+Until these gates pass, the UI must identify the outputs as screening results, show the supported class limits, and avoid presenting them as confirmed disease or pest diagnoses.

@@ -1,0 +1,323 @@
+{
+  "mode": "training",
+  "model_version": "kaggle-crop-pest-disease-v1",
+  "architecture": "MobileNetV3-Small",
+  "pretrained": true,
+  "device": "cuda",
+  "class_count": 22,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7336299757296257,
+      "validation_loss": 0.44752603152598514
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.421230723308157,
+      "validation_loss": 0.4037326406086397
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.35240377910900406,
+      "validation_loss": 0.3754706071336802
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.30775730110808897,
+      "validation_loss": 0.4101450078876035
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.2683591205322651,
+      "validation_loss": 0.35335234240957464
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.23407903425594495,
+      "validation_loss": 0.38538940718415693
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2099259516996863,
+      "validation_loss": 0.3838045357179998
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.19087421679744648,
+      "validation_loss": 0.37389786809801173
+    }
+  ],
+  "split_counts": {
+    "train": 17409,
+    "validation": 3641,
+    "test": 3625
+  },
+  "split_class_counts": {
+    "train": {
+      "Cashew anthracnose": 1208,
+      "Cashew gumosis": 278,
+      "Cashew healthy": 981,
+      "Cashew leaf miner": 965,
+      "Cashew red rust": 1209,
+      "Cassava bacterial blight": 1845,
+      "Cassava brown spot": 1054,
+      "Cassava green mite": 705,
+      "Cassava healthy": 817,
+      "Cassava mosaic": 843,
+      "Maize fall armyworm": 192,
+      "Maize grasshoper": 464,
+      "Maize healthy": 154,
+      "Maize leaf beetle": 660,
+      "Maize leaf blight": 566,
+      "Maize leaf spot": 758,
+      "Maize streak virus": 661,
+      "Tomato healthy": 324,
+      "Tomato leaf blight": 906,
+      "Tomato leaf curl": 374,
+      "Tomato septoria leaf spot": 1910,
+      "Tomato verticulium wilt": 535
+    },
+    "validation": {
+      "Cashew anthracnose": 254,
+      "Cashew gumosis": 65,
+      "Cashew healthy": 182,
+      "Cashew leaf miner": 205,
+      "Cashew red rust": 225,
+      "Cassava bacterial blight": 415,
+      "Cassava brown spot": 202,
+      "Cassava green mite": 162,
+      "Cassava healthy": 191,
+      "Cassava mosaic": 189,
+      "Maize fall armyworm": 50,
+      "Maize grasshoper": 106,
+      "Maize healthy": 25,
+      "Maize leaf beetle": 129,
+      "Maize leaf blight": 109,
+      "Maize leaf spot": 142,
+      "Maize streak virus": 125,
+      "Tomato healthy": 77,
+      "Tomato leaf blight": 184,
+      "Tomato leaf curl": 65,
+      "Tomato septoria leaf spot": 411,
+      "Tomato verticulium wilt": 128
+    },
+    "test": {
+      "Cashew anthracnose": 267,
+      "Cashew gumosis": 49,
+      "Cashew healthy": 205,
+      "Cashew leaf miner": 208,
+      "Cashew red rust": 248,
+      "Cassava bacterial blight": 352,
+      "Cassava brown spot": 223,
+      "Cassava green mite": 147,
+      "Cassava healthy": 185,
+      "Cassava mosaic": 172,
+      "Maize fall armyworm": 43,
+      "Maize grasshoper": 103,
+      "Maize healthy": 24,
+      "Maize leaf beetle": 144,
+      "Maize leaf blight": 110,
+      "Maize leaf spot": 150,
+      "Maize streak virus": 131,
+      "Tomato healthy": 65,
+      "Tomato leaf blight": 197,
+      "Tomato leaf curl": 72,
+      "Tomato septoria leaf spot": 421,
+      "Tomato verticulium wilt": 109
+    }
+  },
+  "metrics": {
+    "classes": [
+      "Cashew anthracnose",
+      "Cashew gumosis",
+      "Cashew healthy",
+      "Cashew leaf miner",
+      "Cashew red rust",
+      "Cassava bacterial blight",
+      "Cassava brown spot",
+      "Cassava green mite",
+      "Cassava healthy",
+      "Cassava mosaic",
+      "Maize fall armyworm",
+      "Maize grasshoper",
+      "Maize healthy",
+      "Maize leaf beetle",
+      "Maize leaf blight",
+      "Maize leaf spot",
+      "Maize streak virus",
+      "Tomato healthy",
+      "Tomato leaf blight",
+      "Tomato leaf curl",
+      "Tomato septoria leaf spot",
+      "Tomato verticulium wilt"
+    ],
+    "per_class": {
+      "Cashew anthracnose": {
+        "precision": 0.963265306122449,
+        "recall": 0.8838951310861424,
+        "f1": 0.921875,
+        "support": 267
+      },
+      "Cashew gumosis": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 49
+      },
+      "Cashew healthy": {
+        "precision": 0.9351851851851852,
+        "recall": 0.9853658536585366,
+        "f1": 0.9596199524940617,
+        "support": 205
+      },
+      "Cashew leaf miner": {
+        "precision": 0.9471153846153846,
+        "recall": 0.9471153846153846,
+        "f1": 0.9471153846153846,
+        "support": 208
+      },
+      "Cashew red rust": {
+        "precision": 0.953307392996109,
+        "recall": 0.9879032258064516,
+        "f1": 0.9702970297029703,
+        "support": 248
+      },
+      "Cassava bacterial blight": {
+        "precision": 0.9195402298850575,
+        "recall": 0.9090909090909091,
+        "f1": 0.9142857142857143,
+        "support": 352
+      },
+      "Cassava brown spot": {
+        "precision": 0.8849557522123894,
+        "recall": 0.8968609865470852,
+        "f1": 0.89086859688196,
+        "support": 223
+      },
+      "Cassava green mite": {
+        "precision": 0.9090909090909091,
+        "recall": 0.9523809523809523,
+        "f1": 0.9302325581395349,
+        "support": 147
+      },
+      "Cassava healthy": {
+        "precision": 0.967391304347826,
+        "recall": 0.9621621621621622,
+        "f1": 0.964769647696477,
+        "support": 185
+      },
+      "Cassava mosaic": {
+        "precision": 0.9880239520958084,
+        "recall": 0.9593023255813954,
+        "f1": 0.9734513274336283,
+        "support": 172
+      },
+      "Maize fall armyworm": {
+        "precision": 0.7547169811320755,
+        "recall": 0.9302325581395349,
+        "f1": 0.8333333333333334,
+        "support": 43
+      },
+      "Maize grasshoper": {
+        "precision": 0.9900990099009901,
+        "recall": 0.970873786407767,
+        "f1": 0.9803921568627451,
+        "support": 103
+      },
+      "Maize healthy": {
+        "precision": 0.8095238095238095,
+        "recall": 0.7083333333333334,
+        "f1": 0.7555555555555555,
+        "support": 24
+      },
+      "Maize leaf beetle": {
+        "precision": 0.9858156028368794,
+        "recall": 0.9652777777777778,
+        "f1": 0.9754385964912281,
+        "support": 144
+      },
+      "Maize leaf blight": {
+        "precision": 0.8932038834951457,
+        "recall": 0.8363636363636363,
+        "f1": 0.863849765258216,
+        "support": 110
+      },
+      "Maize leaf spot": {
+        "precision": 0.7975460122699386,
+        "recall": 0.8666666666666667,
+        "f1": 0.8306709265175719,
+        "support": 150
+      },
+      "Maize streak virus": {
+        "precision": 0.9212598425196851,
+        "recall": 0.8931297709923665,
+        "f1": 0.9069767441860465,
+        "support": 131
+      },
+      "Tomato healthy": {
+        "precision": 0.9142857142857143,
+        "recall": 0.9846153846153847,
+        "f1": 0.9481481481481482,
+        "support": 65
+      },
+      "Tomato leaf blight": {
+        "precision": 0.7165775401069518,
+        "recall": 0.6802030456852792,
+        "f1": 0.6979166666666666,
+        "support": 197
+      },
+      "Tomato leaf curl": {
+        "precision": 0.6111111111111112,
+        "recall": 0.7638888888888888,
+        "f1": 0.6790123456790124,
+        "support": 72
+      },
+      "Tomato septoria leaf spot": {
+        "precision": 0.8862433862433863,
+        "recall": 0.7957244655581948,
+        "f1": 0.8385481852315394,
+        "support": 421
+      },
+      "Tomato verticulium wilt": {
+        "precision": 0.6131386861313869,
+        "recall": 0.7706422018348624,
+        "f1": 0.6829268292682927,
+        "support": 109
+      }
+    },
+    "macro_f1": 0.8847856574749131,
+    "test_count": 3625,
+    "best_epoch": 5
+  },
+  "onnx": {
+    "path": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-v1-final\\classifier\\model.onnx",
+    "max_abs_error": 2.193450927734375e-05,
+    "parity_passed": true
+  },
+  "generated_at": "2026-11-17T08:36:50Z",
+  "source_dataset": "nirmalsankalana/crop-pest-and-disease-detection",
+  "source_url": "https://www.kaggle.com/datasets/nirmalsankalana/crop-pest-and-disease-detection",
+  "dataset_version": "1",
+  "license": "CC0: Public Domain (Kaggle dataset metadata)",
+  "crop_coverage": [
+    "Cashew",
+    "Cassava",
+    "Maize",
+    "Tomato"
+  ],
+  "limitations": [
+    "The dataset has no rice/paddy disease classes.",
+    "Class scores are uncalibrated and field accuracy is not established by this training run alone."
+  ],
+  "onnx_export": {
+    "path": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-all-20261117-151828\\disease\\disease_model.onnx",
+    "labels_path": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-all-20261117-151828\\disease\\disease_labels.json",
+    "input_name": "image",
+    "output_name": "logits",
+    "input_size": 224,
+    "max_abs_error": 2.9325485229492188e-05,
+    "parity_passed": true
+  },
+  "training_checkpoint": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-v1-final\\classifier\\best.pt",
+  "training_run_reused": "S:\\FarmWiseAI-vision-data\\runs\\kaggle-v1-final\\classifier"
+}

@@ -1,0 +1,39 @@
+import { useEffect, useState } from 'react';
+import { PageHeader } from '@/components/PageHeader';
+import { Badge } from '@/components/Badge';
+import { saveFarmState } from '@/lib/farmState';
+import { getBrowserLocation, fetchLiveWeather, weatherErrorMessage } from '@/lib/liveWeather';
+import { calculateHealth, calculatePestRisk, optimizeResources } from '@/lib/farmEngine';
+import { Map, MapPin, Sprout, Droplets, Bug, LocateFixed, ExternalLink, Thermometer, Maximize2, X } from 'lucide-react';
+import { useFarmState } from '@/lib/useFarmState';
+import { LocalizedContent } from '@/agrismart/i18n';
+
+export function FarmMapPage() {
+  const farm=useFarmState();
+  const [selected,setSelected]=useState<'North'|'Center'|'South'>('Center');
+  const [loading,setLoading]=useState(false);
+  const [locationError,setLocationError]=useState('');
+  const [expanded,setExpanded]=useState(false);
+  useEffect(()=>{if(!expanded)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setExpanded(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[expanded]);
+  const weather=farm.weather;
+  const pest=farm.profileConfigured&&weather?calculatePestRisk(farm.inputs.crop,farm.inputs.growthStage,weather):null;
+  const health=farm.profileConfigured&&weather?calculateHealth(farm.inputs,weather,farm.analysis?.pestDisease,farm.analysis?.confidence??0):null;
+  const resources=farm.profileConfigured&&weather&&pest?optimizeResources(farm.inputs,weather,pest.score):null;
+  const area=farm.inputs.areaHectares;
+  const zones=[
+    {id:'North' as const,label:'North zone',share:.32,health,top:'6%',left:'5%',width:'42%',height:'40%'},
+    {id:'Center' as const,label:'Center zone',share:.38,health,top:'6%',left:'53%',width:'42%',height:'48%'},
+    {id:'South' as const,label:'South zone',share:.30,health,top:'52%',left:'18%',width:'60%',height:'38%'},
+  ];
+  const locate=async()=>{setLoading(true);setLocationError('');try{const p=await getBrowserLocation();const w=await fetchLiveWeather(p.coords.latitude,p.coords.longitude);saveFarmState({weather:w,profile:{...farm.profile,latitude:w.latitude,longitude:w.longitude}});}catch(cause){setLocationError(weatherErrorMessage(cause,'Unable to access your location. Enter a farm location in Farmer & Farm Details.'));}finally{setLoading(false)}};
+  const openMaps=()=>{if(farm.profile.latitude&&farm.profile.longitude) window.open(`https://www.google.com/maps?q=${farm.profile.latitude},${farm.profile.longitude}`,'_blank','noopener,noreferrer');};
+  return <LocalizedContent><div className="space-y-6"><PageHeader title="Farm Map" subtitle="A field-zone view driven by your farm area, crop health, risk and weather" icon={<Map size={22}/>} action={<div className="flex gap-2"><button onClick={locate} disabled={loading} className="btn-secondary flex items-center gap-2"><LocateFixed size={16}/>{loading?'Locating':'Use my location'}</button>{farm.profile.latitude&&<button onClick={openMaps} className="btn-secondary flex items-center gap-2"><ExternalLink size={16}/> Maps</button>}<button onClick={()=>setExpanded(value=>!value)} aria-label={expanded?'Exit expanded map':'Expand map'} title={expanded?'Exit expanded map':'Expand map'} className="btn-secondary"><Maximize2 size={16}/></button></div>}/>
+    {locationError&&<div role="alert" className="rounded-xl border border-warning-100 bg-warning-50 p-3 text-sm text-warning-700">{locationError}</div>}
+    <div className="rounded-xl border border-warning-100 bg-warning-50 p-3 text-xs text-warning-800">Schematic view only: the zones divide the entered farm area into approximate shares; no surveyed field boundary or sensor readings are connected.</div>
+    <div className={`card p-5 ${expanded?'fixed inset-2 z-50 overflow-auto bg-white shadow-2xl':''}`}>{expanded&&<button onClick={()=>setExpanded(false)} aria-label="Close expanded map" className="absolute right-4 top-4 z-50 rounded-lg border border-neutral-200 bg-white p-2 text-neutral-600 shadow-sm"><X size={18}/></button>}<div className="flex items-center gap-2 mb-4"><MapPin size={18} className="text-primary-600"/><h3 className="font-semibold">{farm.profile.farmName}</h3><Badge variant="info">{area} ha</Badge>{farm.profile.latitude&&<Badge variant="success">GPS saved</Badge>}</div>
+      <div className="relative aspect-[16/10] rounded-2xl bg-gradient-to-br from-primary-50 to-neutral-50 border border-neutral-200 overflow-hidden"><div className="absolute inset-0 opacity-40" style={{backgroundImage:'linear-gradient(#d7e6d7 1px, transparent 1px),linear-gradient(90deg,#d7e6d7 1px,transparent 1px)',backgroundSize:'40px 40px'}}/><div className="absolute right-0 bottom-0 left-0 h-12 bg-secondary-100/70 border-t border-secondary-200 flex items-center justify-center text-xs text-secondary-700">Schematic irrigation / drainage corridor</div>{zones.map(z=>{const active=z.id===selected;const tone=z.health===null?'bg-neutral-100/80 border-neutral-400':z.health>=80?'bg-success-200/70 border-success-500':z.health>=60?'bg-warning-200/70 border-warning-500':'bg-error-200/70 border-error-500';return <button key={z.id} onClick={()=>setSelected(z.id)} style={{top:z.top,left:z.left,width:z.width,height:z.height}} className={`absolute rounded-xl border-2 p-3 text-left transition-all ${tone} ${active?'ring-2 ring-primary-500 ring-offset-2 z-10':'hover:shadow-md'}`}><div className="flex justify-between"><span className="text-xs font-bold bg-white/80 rounded px-2 py-1">{z.label}</span><span className="text-xs bg-white/80 rounded px-2 py-1">{(area*z.share).toFixed(2)} ha</span></div><div className="mt-5 text-center"><Sprout size={22} className="mx-auto text-primary-700"/><p className="font-semibold text-sm mt-1">{farm.inputs.crop}</p><p className="text-xs mt-1">{z.health===null?'Health unavailable':`Health estimate ${z.health}%`}</p></div></button>})}</div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4"><div className="rounded-xl bg-neutral-50 p-3"><p className="text-xs text-neutral-400">Crop</p><p className="font-semibold mt-1">{farm.inputs.crop}</p></div><div className="rounded-xl bg-neutral-50 p-3"><p className="text-xs text-neutral-400">Stage</p><p className="font-semibold mt-1">{farm.inputs.growthStage}</p></div><div className="rounded-xl bg-neutral-50 p-3"><p className="text-xs text-neutral-400">Pest-risk estimate</p><p className="font-semibold mt-1">{pest?`${pest.score}/100`:'—'}</p></div><div className="rounded-xl bg-neutral-50 p-3"><p className="text-xs text-neutral-400">Water estimate</p><p className="font-semibold mt-1">{resources?`${resources.totalWaterLDay.toLocaleString()} L/day`:'—'}</p></div></div>
+    </div>
+    <div className="grid lg:grid-cols-3 gap-4">{zones.map(z=><button key={z.id} onClick={()=>setSelected(z.id)} className={`card p-5 text-left ${selected===z.id?'border-2 border-primary-300':''}`}><div className="flex justify-between items-center"><div className="flex items-center gap-2"><div className="w-9 h-9 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center"><Sprout size={18}/></div><div><p className="font-semibold">{z.label}</p><p className="text-xs text-neutral-400">{(area*z.share).toFixed(2)} hectares · schematic</p></div></div><Badge variant={z.health===null?'info':z.health>=80?'success':z.health>=60?'warning':'error'}>{z.health===null?'No weather':`${z.health}% estimate`}</Badge></div><div className="grid grid-cols-3 gap-2 mt-4 text-xs"><span><Bug size={12} className="inline mr-1"/>{pest?.level??'—'}</span><span><Droplets size={12} className="inline mr-1"/>{resources?`${resources.waterLPerHaDay} L/ha`:'—'}</span><span><Thermometer size={12} className="inline mr-1"/>{weather?`${weather.temperature.toFixed(0)}°C`:'—'}</span></div></button>)}</div>
+  </div></LocalizedContent>;
+}

@@ -1,0 +1,171 @@
+{
+  "mode": "training",
+  "model_version": "riceleafdiseasebd-v3-mobilenetv3-small",
+  "architecture": "MobileNetV3-Small",
+  "pretrained": true,
+  "device": "cuda",
+  "class_count": 6,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.443249338031016,
+      "validation_loss": 1.5692454328683065
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1064198372536929,
+      "validation_loss": 1.5700635508322351
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.9499304264834116,
+      "validation_loss": 1.587185396407313
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.8525031211203307,
+      "validation_loss": 1.630558293549185
+    }
+  ],
+  "split_strategy": "Capture-day holdout from Dataset metadata.xlsx: 2025-04-25 validation, 2025-05-03 test, all other capture days train.",
+  "split_counts": {
+    "train": 5930,
+    "validation": 1828,
+    "test": 1964
+  },
+  "split_class_counts": {
+    "train": {
+      "Rice Healthy": 1218,
+      "Rice Blast": 766,
+      "Rice Brown Spot": 1542,
+      "Rice Leaf Smut": 331,
+      "Rice Tungro": 1447,
+      "Rice Sheath Blight": 626
+    },
+    "validation": {
+      "Rice Healthy": 168,
+      "Rice Blast": 418,
+      "Rice Brown Spot": 414,
+      "Rice Leaf Smut": 288,
+      "Rice Tungro": 452,
+      "Rice Sheath Blight": 88
+    },
+    "test": {
+      "Rice Healthy": 187,
+      "Rice Blast": 139,
+      "Rice Brown Spot": 220,
+      "Rice Leaf Smut": 102,
+      "Rice Tungro": 339,
+      "Rice Sheath Blight": 977
+    }
+  },
+  "dataset_audit": {
+    "image_count": 9769,
+    "usable_unique_images": 9722,
+    "corrupt_image_count": 0,
+    "same_label_duplicate_image_count": 31,
+    "conflicting_duplicate_group_count": 8,
+    "conflicting_duplicate_image_count": 16,
+    "excluded_augmented_count": 0
+  },
+  "metrics": {
+    "classes": [
+      "Rice Healthy",
+      "Rice Blast",
+      "Rice Brown Spot",
+      "Rice Leaf Smut",
+      "Rice Tungro",
+      "Rice Sheath Blight"
+    ],
+    "per_class": {
+      "Rice Healthy": {
+        "precision": 0.7083333333333334,
+        "recall": 0.18181818181818182,
+        "f1": 0.28936170212765955,
+        "support": 187
+      },
+      "Rice Blast": {
+        "precision": 0.2010443864229765,
+        "recall": 0.5539568345323741,
+        "f1": 0.2950191570881226,
+        "support": 139
+      },
+      "Rice Brown Spot": {
+        "precision": 0.2012987012987013,
+        "recall": 0.1409090909090909,
+        "f1": 0.1657754010695187,
+        "support": 220
+      },
+      "Rice Leaf Smut": {
+        "precision": 0.19318181818181818,
+        "recall": 0.16666666666666666,
+        "f1": 0.17894736842105263,
+        "support": 102
+      },
+      "Rice Tungro": {
+        "precision": 0.40971168437025796,
+        "recall": 0.7964601769911505,
+        "f1": 0.5410821643286573,
+        "support": 339
+      },
+      "Rice Sheath Blight": {
+        "precision": 0.875,
+        "recall": 0.5660184237461617,
+        "f1": 0.6873834679925419,
+        "support": 977
+      }
+    },
+    "macro_f1": 0.3595948768379255,
+    "test_count": 1964,
+    "best_epoch": 1
+  },
+  "onnx_export": {
+    "path": "disease_classifier.onnx",
+    "labels_path": "disease_labels.json",
+    "input_name": "image",
+    "output_name": "logits",
+    "input_size": 224,
+    "max_abs_error": 4.0590763092041016e-05,
+    "parity_passed": true
+  },
+  "preprocessing": {
+    "resize": [
+      224,
+      224
+    ],
+    "normalization_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "normalization_std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "generated_at": "2026-11-29T14:56:05Z",
+  "source_dataset": "riceleafdiseasebd-v3",
+  "source_url": "https://data.mendeley.com/datasets/86s4jzj2m4/3",
+  "dataset_version": "3",
+  "license": "CC BY 4.0",
+  "crop_coverage": [
+    "Rice/Paddy"
+  ],
+  "limitations": [
+    "Only healthy, blast, brown spot, leaf smut, rice tungro, and sheath blight labels are included; bacterial leaf blight and other diseases are not covered.",
+    "Images were collected in Gazipur, Bangladesh, during Summer 2025, focusing on BRRI dhan28 and BRRI dhan29; generalization elsewhere is unverified.",
+    "Classifier scores are uncalibrated screening scores, not confirmed diagnoses or field-validated accuracy.",
+    "The dataset's bounding-box annotations are not used by this image-level classifier."
+  ],
+  "dataset_citation": "Munna, M. M. H. et al. (2026). RiceLeafDiseaseBD: A Field-Based Annotated Smartphone Image Dataset of Healthy and Diseased Rice Leaves from Bangladesh, version 3. Mendeley Data. https://doi.org/10.17632/86s4jzj2m4.3",
+  "dataset_archive_sha256": "00999f0aa30d7063fe32befefd51317b9a7cb0f8fdf0ed1e1df165eebf47110e",
+  "dataset_archive_size_bytes": 5632829086,
+  "quality_gate": {
+    "passed": false,
+    "overridden": true,
+    "minimum_macro_f1": 0.6,
+    "minimum_per_class_recall": 0.5
+  },
+  "deployment_status": "experimental_low_quality"
+}
