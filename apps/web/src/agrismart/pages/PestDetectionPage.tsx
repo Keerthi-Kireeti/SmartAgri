@@ -23,7 +23,7 @@ export function PestDetectionPage({cropAnalysis=null, onAskQuestion}:PestDetecti
  {analysis&&<div className="card p-5"><h3 className="font-semibold">Latest crop-image context (unverified)</h3><div className="flex flex-wrap gap-3 mt-3"><Badge variant="info">{analysis.crop}</Badge>{analysis.conditionModelAvailable!==false&&<Badge variant={/healthy|no disease/i.test(analysis.pestDisease)?'success':'warning'}>{analysis.pestDisease}</Badge>}<Badge variant="info">{analysis.conditionModelAvailable===false?'Top insect score':'Top class score'}: {analysis.confidence}%</Badge></div>{analysis.pestDetectionError?<p role="alert" className="mt-3 text-sm text-error-700">Insect screening unavailable: {analysis.pestDetectionError}</p>:analysis.pestDetections?.length?<ul className="mt-4 flex flex-wrap gap-2">{analysis.pestDetections.map((detection,index)=><li key={`${detection.label}-${index}`}><Badge variant="warning">{detection.label}: {Math.round(detection.confidence*100)}%</Badge></li>)}</ul>:<p className="mt-3 text-xs text-neutral-500">No insect from the detector’s 12 classes was found in the last image; this does not prove pests are absent.</p>}</div>}
  <SpeechQuestionBox
   title="Ask a question about pests or crop symptoms"
-  description="Record your question in English, Hindi, or Telugu. Farm Advisor responses are currently English-only."
+  description="Ask in English or Telugu about pests or crop symptoms. Replies follow your selected app language."
   placeholder="Describe what you see, when it started, and which crop or plant is affected…"
   onSubmit={onAskQuestion}
  />

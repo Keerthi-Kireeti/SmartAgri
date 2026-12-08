@@ -86,7 +86,7 @@ export function GardenPage({ onNavigate, onAskQuestion }: {
 
     <SpeechQuestionBox
       title="Ask about your garden"
-      description="Type or speak in English, Hindi, or Telugu about plant care, pests, watering, or symptoms. Replies are currently English-only."
+      description="Ask in English or Telugu about plant care, pests, watering, or symptoms. Replies follow your selected app language."
       placeholder="Ask about your plants or describe what you see…"
       submitLabel="Ask Garden Advisor"
       onSubmit={onAskQuestion}

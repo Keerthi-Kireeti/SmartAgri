@@ -1,4 +1,5 @@
 import {
+  Children,
   cloneElement,
   createContext,
   isValidElement,
@@ -65,6 +66,13 @@ const teluguCopy: Record<string, string> = {
   'Wind': 'గాలి',
   'Current Crop': 'ప్రస్తుత పంట',
   'Not set': 'సెట్ చేయలేదు',
+  'Not configured': 'ఏర్పాటు చేయలేదు',
+  'Area': 'విస్తీర్ణం',
+  'Stage': 'దశ',
+  'Open Farmer & Farm Details': 'రైతు & వ్యవసాయ వివరాలను తెరవండి',
+  "Today's resources": 'నేటి వనరులు',
+  'Save your farm details before viewing farm estimates.': 'వ్యవసాయ అంచనాలను చూడటానికి ముందు మీ వ్యవసాయ వివరాలను భద్రపరచండి.',
+  'Load weather to calculate resource estimates.': 'వనరుల అంచనాలను లెక్కించేందుకు వాతావరణ సమాచారాన్ని పొందండి.',
   'Farm Health': 'పంట ఆరోగ్యం',
   'Farm Intelligence': 'వ్యవసాయ సమాచారం',
   'Rule-based estimates from saved inputs and current weather': 'భద్రపరచిన వివరాలు, ప్రస్తుత వాతావరణం ఆధారంగా నియమాల ప్రకారం అంచనాలు',
@@ -83,7 +91,38 @@ const teluguCopy: Record<string, string> = {
   'Generate today’s farm plan': 'నేటి వ్యవసాయ ప్రణాళికను రూపొందించండి',
   'Open': 'తెరవండి',
   'Weather forecast': 'వాతావరణ సూచన',
+  'Partly cloudy': 'కొంత మేఘావృతం',
+  'Fog': 'పొగమంచు',
+  'Clear sky': 'ఆకాశం నిర్మలంగా ఉంది',
+  'Mainly clear': 'ఎక్కువగా నిర్మలమైన ఆకాశం',
+  'Overcast': 'పూర్తిగా మేఘావృతం',
+  'Mon': 'సోమ',
+  'Tue': 'మంగళ',
+  'Wed': 'బుధ',
+  'Thu': 'గురు',
+  'Fri': 'శుక్ర',
+  'Sat': 'శని',
+  'Sun': 'ఆది',
   'Open-Meteo · checked every five minutes while this page is open': 'Open-Meteo · ఈ పేజీ తెరిచి ఉన్నప్పుడు ప్రతి ఐదు నిమిషాలకు తనిఖీ చేస్తుంది',
+  'Nearby pesticide and agricultural supply shops': 'సమీపంలోని పురుగుమందులు, వ్యవసాయ సరఫరా దుకాణాలు',
+  'Find agricultural supply shops using Google Maps when configured, with OpenStreetMap as a fallback. Confirm by phone that a store has a product approved for your crop and pest.': 'Google Maps అందుబాటులో ఉంటే దాని ద్వారా వ్యవసాయ సరఫరా దుకాణాలను కనుగొని, ప్రత్యామ్నాయంగా OpenStreetMap ఉపయోగించండి. మీ పంట, చీడపీడకు అనుమతించిన ఉత్పత్తి దుకాణంలో ఉందో ఫోన్ చేసి నిర్ధారించండి.',
+  'Your coordinates are sent to Google Maps when a server-side API key is configured; if Google returns no matches or is unavailable, OpenStreetMap is queried. Without a Google key, only OpenStreetMap is used. Results are limited to 20 km; distances are straight-line and listings do not confirm pesticide stock or approval.': 'సర్వర్‌లో API key ఏర్పాటు చేసినప్పుడు మీ స్థాన నిర్దేశాంకాలు Google Maps‌కు పంపబడతాయి; Googleలో ఫలితాలు లేకపోయినా లేదా సేవ అందుబాటులో లేకపోయినా OpenStreetMap‌ను శోధిస్తాము. Google key లేకపోతే OpenStreetMap మాత్రమే ఉపయోగిస్తాము. ఫలితాలు 20 కి.మీ. పరిధిలో ఉంటాయి; దూరం సరళరేఖ ఆధారితం. దుకాణ జాబితాలు పురుగుమందు నిల్వ లేదా అనుమతిని నిర్ధారించవు.',
+  'Searching nearby…': 'సమీపంలో వెతుకుతోంది…',
+  'Find shops near my farm': 'నా వ్యవసాయ క్షేత్రం సమీపంలోని దుకాణాలను కనుగొనండి',
+  'Use my location to find shops': 'దుకాణాలను కనుగొనడానికి నా స్థానాన్ని ఉపయోగించండి',
+  'Explore this area on Google Maps': 'ఈ ప్రాంతాన్ని Google Maps‌లో చూడండి',
+  'No matching shops were found within 20 km using Google Maps. This does not mean there are no stores nearby.': 'Google Maps ద్వారా 20 కి.మీ. పరిధిలో సరిపోలే దుకాణాలు కనిపించలేదు. సమీపంలో దుకాణాలు లేవని దీని అర్థం కాదు.',
+  'No matching shops were found within 20 km using OpenStreetMap. This does not mean there are no stores nearby.': 'OpenStreetMap ద్వారా 20 కి.మీ. పరిధిలో సరిపోలే దుకాణాలు కనిపించలేదు. సమీపంలో దుకాణాలు లేవని దీని అర్థం కాదు.',
+  'No matching shops were found within 20 km using Google Maps and OpenStreetMap. This does not mean there are no stores nearby.': 'Google Maps, OpenStreetMap ద్వారా 20 కి.మీ. పరిధిలో సరిపోలే దుకాణాలు కనిపించలేదు. సమీపంలో దుకాణాలు లేవని దీని అర్థం కాదు.',
+  '© OpenStreetMap contributors': '© OpenStreetMap సహకారులు',
+  'Directions': 'మార్గ సూచనలు',
+  'Agricultural supply shop': 'వ్యవసాయ సరఫరా దుకాణం',
+  'Garden centre': 'తోట కేంద్రం',
+  'Nearby store listings are temporarily unavailable. Please try again shortly.': 'సమీప దుకాణాల జాబితాలు తాత్కాలికంగా అందుబాటులో లేవు. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
+  'Location is not available in this browser. Add farm coordinates or allow browser location access.': 'ఈ బ్రౌజర్‌లో స్థానం అందుబాటులో లేదు. వ్యవసాయ క్షేత్రం నిర్దేశాంకాలను జోడించండి లేదా బ్రౌజర్‌లో స్థాన అనుమతి ఇవ్వండి.',
+  'Location permission was denied. Allow location access or add coordinates to your farm profile.': 'స్థాన అనుమతి నిరాకరించబడింది. స్థాన అనుమతి ఇవ్వండి లేదా మీ వ్యవసాయ ప్రొఫైల్‌లో నిర్దేశాంకాలను జోడించండి.',
+  'Your location could not be determined. Try again or add coordinates to your farm profile.': 'మీ స్థానాన్ని గుర్తించలేకపోయాము. మళ్లీ ప్రయత్నించండి లేదా మీ వ్యవసాయ ప్రొఫైల్‌లో నిర్దేశాంకాలను జోడించండి.',
+  'Nearby store search failed. Please try again.': 'சమీప దుకాణాల శోధన విఫలమైంది. మళ్లీ ప్రయత్నించండి.',
   'Weather loaded': 'వాతావరణ సమాచారం అందింది',
   'Unavailable': 'అందుబాటులో లేదు',
   'Use GPS or save a farm location to load the forecast.': 'సూచన పొందేందుకు GPS ఉపయోగించండి లేదా వ్యవసాయ ప్రాంతాన్ని భద్రపరచండి.',
@@ -117,7 +156,6 @@ const teluguCopy: Record<string, string> = {
   'Log treatment': 'చికిత్సను నమోదు చేయండి',
   'Ask about your garden': 'మీ తోట గురించి అడగండి',
   'Ask Garden Advisor': 'తోట సలహాదారుని అడగండి',
-  'Open reminders': 'రిమైండర్‌లను తెరవండి',
   'Ask about a pest': 'చీడపీడల గురించి అడగండి',
   'Reminders & Alerts': 'రిమైండర్‌లు & హెచ్చరికలు',
   'Enable browser alerts': 'బ్రౌజర్ హెచ్చరికలను ప్రారంభించండి',
@@ -147,14 +185,8 @@ const teluguCopy: Record<string, string> = {
   'Email address': 'ఇమెయిల్ చిరునామా',
   'Password': 'పాస్‌వర్డ్',
   'Confirm password': 'పాస్‌వర్డ్‌ను నిర్ధారించండి',
-  'Forgot password?': 'పాస్‌వర్డ్ మర్చిపోయారా?',
   'Sign in': 'సైన్ ఇన్',
   'Create account': 'ఖాతా సృష్టించండి',
-  'Reset your password': 'మీ పాస్‌వర్డ్‌ను రీసెట్ చేయండి',
-  'Choose a new password': 'కొత్త పాస్‌వర్డ్‌ను ఎంచుకోండి',
-  'Send reset link': 'రీసెట్ లింక్ పంపండి',
-  'Update password': 'పాస్‌వర్డ్‌ను నవీకరించండి',
-  'Back to login': 'లాగిన్‌కు తిరిగి వెళ్లండి',
   'At least 8 characters': 'కనీసం 8 అక్షరాలు',
   'Enter password again': 'పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి',
   'Enter a valid email address.': 'చెల్లుబాటు అయ్యే ఇమెయిల్ చిరునామాను నమోదు చేయండి.',
@@ -285,6 +317,11 @@ const teluguCopy: Record<string, string> = {
   'Save plan': 'ప్రణాళికను భద్రపరచండి',
   'Export': 'ఎగుమతి చేయండి',
   'Rules-based estimate': 'నియమాల ఆధారిత అంచనా',
+  'Optimization logic': 'వినియోగ ప్రణాళిక విధానం',
+  'Water changes with the crop profile, growth stage and recent precipitation.': 'పంట ప్రొఫైల్, పెరుగుదల దశ, ఇటీవలి వర్షపాతం ఆధారంగా నీటి అంచనా మారుతుంది.',
+  'Fertilizer changes with the crop profile, growth stage and soil-pH fit.': 'పంట ప్రొఫైల్, పెరుగుదల దశ, నేల pH అనుకూలత ఆధారంగా ఎరువు అంచనా మారుతుంది.',
+  'Pest-control planning changes with the calculated risk score; it is not a pesticide prescription.': 'లెక్కించిన ప్రమాద స్కోరు ఆధారంగా చీడపీడల నియంత్రణ ప్రణాళిక మారుతుంది; ఇది పురుగుమందు సిఫార్సు కాదు.',
+  'Complete Farmer & Farm Details and load live weather from the dashboard to calculate estimates.': 'అంచనాలను లెక్కించేందుకు రైతు & వ్యవసాయ వివరాలను పూర్తి చేసి, డాష్‌బోర్డ్‌లో ప్రత్యక్ష వాతావరణాన్ని పొందండి.',
   'Send question': 'ప్రశ్న పంపండి',
   'Refresh live context': 'ప్రస్తుత సమాచారాన్ని నవీకరించండి',
   'Use GPS for live context': 'ప్రస్తుత సమాచారం కోసం GPS ఉపయోగించండి',
@@ -295,10 +332,68 @@ const teluguCopy: Record<string, string> = {
   'Watering histories': 'నీరు పోసిన చరిత్ర',
   'Treatment histories': 'చికిత్స చరిత్ర',
   'No current weather is saved for this farm. Use Refresh live context and allow GPS, or save your village/district in Farm Details first.': 'ఈ వ్యవసాయ క్షేత్రానికి ప్రస్తుత వాతావరణం భద్రపరచలేదు. ప్రస్తుత సమాచారాన్ని నవీకరించి GPS అనుమతించండి లేదా ముందుగా గ్రామం/జిల్లాను నమోదు చేయండి.',
-  'Replies are currently English-only.': 'ప్రస్తుతం సమాధానాలు ఆంగ్లంలో మాత్రమే అందుబాటులో ఉన్నాయి.',
+  'Replies follow your selected app language.': 'సమాధానాలు మీరు ఎంచుకున్న యాప్ భాషలో అందించబడతాయి.',
+  'Ask in English or Telugu about plant care, pests, watering, or symptoms. Replies follow your selected app language.': 'మొక్కల సంరక్షణ, చీడపీడలు, నీరు పోయడం లేదా లక్షణాల గురించి తెలుగు లేదా ఆంగ్లంలో అడగండి. సమాధానాలు మీరు ఎంచుకున్న యాప్ భాషలో అందించబడతాయి.',
+  'Ask in English or Telugu about pests or crop symptoms. Replies follow your selected app language.': 'చీడపీడలు లేదా పంట లక్షణాల గురించి తెలుగు లేదా ఆంగ్లంలో అడగండి. సమాధానాలు మీరు ఎంచుకున్న యాప్ భాషలో అందించబడతాయి.',
+  'Answers use your saved crop, field stage, latest image screening, and refreshed weather': 'మీ భద్రపరచిన పంట, పొలం దశ, తాజా చిత్ర పరిశీలన, నవీకరించిన వాతావరణం ఆధారంగా సమాధానాలు అందిస్తాయి',
+  'General plant-care guidance based on your saved garden list': 'మీ భద్రపరచిన తోట జాబితా ఆధారంగా సాధారణ మొక్కల సంరక్షణ సూచనలు',
+  'Crop': 'పంట',
+  'Weather': 'వాతావరణం',
+  'tracked': 'నమోదు చేసినవి',
+  'logged': 'నమోదు చేశారు',
+  'Not connected': 'అనుసంధానం కాలేదు',
+  'Ask about your saved plants, watering reminders, symptoms, or pest safety. Answers use general plant-care guidance and do not diagnose or prescribe chemicals.': 'మీ భద్రపరచిన మొక్కలు, నీటి రిమైండర్‌లు, లక్షణాలు లేదా చీడపీడల భద్రత గురించి అడగండి. సమాధానాలు సాధారణ సంరక్షణ సూచనలు మాత్రమే; వ్యాధిని నిర్ధారించవు లేదా రసాయనాలను సూచించవు.',
+  'Ask about water, pests, disease screening, crop choice or yield.': 'నీరు, చీడపీడలు, వ్యాధి పరిశీలన, పంట ఎంపిక లేదా దిగుబడి గురించి అడగండి.',
+  'Ask about your garden…': 'మీ తోట గురించి అడగండి…',
+  'Ask about your farm…': 'మీ వ్యవసాయం గురించి అడగండి…',
+  'Ask the garden advisor': 'తోట సలహాదారుని అడగండి',
+  'Ask the live farm advisor': 'వ్యవసాయ సలహాదారుని అడగండి',
+  'This provides general deterministic plant-care guidance from your garden list, not a confirmed diagnosis or pesticide prescription.': 'ఇది మీ తోట జాబితా ఆధారంగా సాధారణ మొక్కల సంరక్షణ సూచనలు మాత్రమే; నిర్ధారిత వ్యాధి నిర్ధారణ లేదా పురుగుమందు సిఫార్సు కాదు.',
+  'This is a live, deterministic farm-rules advisor, not a generative LLM. It refreshes weather from Open-Meteo and recalculates answers from your saved crop and field data. It cannot identify an exact pest from text or prescribe a chemical; confirm treatment with your local KVK/agriculture officer and product label.': 'ఇది ప్రత్యక్ష వ్యవసాయ నియమాల సలహాదారు; జనరేటివ్ LLM కాదు. Open-Meteo నుంచి వాతావరణాన్ని నవీకరించి, మీ భద్రపరచిన పంట మరియు పొలం వివరాలతో సమాధానాలను లెక్కిస్తుంది. వచనం ఆధారంగా ఖచ్చితమైన చీడపీడను గుర్తించదు లేదా రసాయనాన్ని సూచించదు; చికిత్సను స్థానిక KVK/వ్యవసాయ అధికారితో, ఉత్పత్తి లేబుల్‌తో నిర్ధారించండి.',
+  'How should I water my plants?': 'నా మొక్కలకు ఎలా నీరు పోయాలి?',
+  'How can I check for pests?': 'చీడపీడలను ఎలా తనిఖీ చేయాలి?',
+  'What should I do about yellow leaves?': 'ఆకులు పసుపు రంగులోకి మారితే ఏమి చేయాలి?',
+  'When should I use a pesticide?': 'పురుగుమందును ఎప్పుడు ఉపయోగించాలి?',
+  'How much water should I use?': 'ఎంత నీరు ఉపయోగించాలి?',
+  'What pesticide safety steps should I follow?': 'పురుగుమందు భద్రత కోసం ఏ జాగ్రత్తలు పాటించాలి?',
+  'How can I identify aphids?': 'ఆఫిడ్స్‌ను ఎలా గుర్తించాలి?',
+  'What fertilizer should I use?': 'ఏ ఎరువు ఉపయోగించాలి?',
+  'What is my pest risk?': 'నా పంటకు చీడపీడల ప్రమాదం ఎంత?',
+  'Analyze my disease result': 'నా వ్యాధి విశ్లేషణ ఫలితాన్ని చూడండి',
+  'Seedling': 'మొలక దశ',
+  'Vegetative': 'శాఖీయ పెరుగుదల దశ',
+  'Tillering': 'పిలకలు వేసే దశ',
+  'Flowering': 'పూత దశ',
+  'Fruiting': 'కాయలు/పండ్లు ఏర్పడే దశ',
+  'Sandy': 'ఇసుక నేల',
+  'Loamy': 'లోమీ నేల',
+  'Clay': 'బంకమట్టి',
+  'Black': 'నల్ల నేల',
+  'Red': 'ఎర్ర నేల',
+  'Paddy': 'వరి',
+  'Maize': 'మొక్కజొన్న',
+  'Tomato': 'టమాటా',
+  'Potato': 'బంగాళాదుంప',
+  'Groundnut': 'వేరుశెనగ',
+  'Cotton': 'పత్తి',
+  'Chilli': 'మిరప',
+  'Soybean': 'సోయాబీన్',
+  'High': 'అధికం',
+  'Moderate': 'మోస్తరు',
+  'Low': 'తక్కువ',
+  'Brown Planthopper': 'గోధుమ రంగు దూకే పురుగు',
+  'Whitefly / Aphid complex': 'తెల్లదోమ / ఆఫిడ్ సమూహం',
+  'Bollworm / whitefly pressure': 'కాయతొలిచే పురుగు / తెల్లదోమ ఒత్తిడి',
+  'Crop-specific insect pressure': 'పంటకు సంబంధించిన కీటకాల ఒత్తిడి',
+  'very high humidity': 'అత్యధిక తేమ',
+  'high humidity': 'అధిక తేమ',
+  'moderate humidity': 'మోస్తరు తేమ',
+  'favorable temperature': 'అనుకూల ఉష్ణోగ్రత',
+  'recent rainfall': 'ఇటీవలి వర్షపాతం',
+  'strong wind can suppress some flying pests': 'బలమైన గాలి కొన్ని ఎగిరే చీడపీడలను తగ్గించవచ్చు',
+  'paddy pest profile applied': 'వరి చీడపీడ ప్రొఫైల్ వర్తింపజేశారు',
   'My Farm': 'నా వ్యవసాయ క్షేత్రం',
   'Self Gardener Login': 'స్వయం తోటమాలి లాగిన్',
-  'Account created. Check your email to verify your address before logging in.': 'ఖాతా సృష్టించబడింది. లాగిన్‌కు ముందు మీ ఇమెయిల్‌ను ధృవీకరించండి.',
   'Email confirmation is still enabled in Supabase. Disable it in the hosted Auth settings to use password-only signup.': 'Supabaseలో ఇమెయిల్ నిర్ధారణ ఇంకా ప్రారంభించబడింది. పాస్‌వర్డ్‌తో మాత్రమే నమోదు కోసం హోస్టెడ్ Auth సెట్టింగ్‌లలో దాన్ని నిలిపివేయండి.',
   'That email or password was not accepted.': 'ఆ ఇమెయిల్ లేదా పాస్‌వర్డ్ ఆమోదించబడలేదు.',
   'An account with that email already exists. Try logging in.': 'ఆ ఇమెయిల్‌తో ఇప్పటికే ఖాతా ఉంది. లాగిన్ ప్రయత్నించండి.',
@@ -349,6 +444,19 @@ const teluguCopy: Record<string, string> = {
   'Saved on this device. Configure Supabase and sign in to enable cross-device storage.': 'ఈ పరికరంలో భద్రపరచబడింది. ఇతర పరికరాల్లో నిల్వ కోసం Supabase ఏర్పాటు చేసి సైన్ ఇన్ చేయండి.',
   'English': 'English',
   'తెలుగు': 'తెలుగు',
+  'Search farm tools...': 'వ్యవసాయ సాధనాలను వెతకండి...',
+  'No matching farm tools': 'సరిపోలే వ్యవసాయ సాధనాలు లేవు',
+  'Search farm tools': 'వ్యవసాయ సాధనాలను వెతకండి',
+  'Open reminders, due items available': 'రిమైండర్‌లను తెరవండి, గడువు వచ్చిన అంశాలు ఉన్నాయి',
+  'Open reminders': 'రిమైండర్‌లను తెరవండి',
+  'Save failed': 'భద్రపరచడం విఫలమైంది',
+  'Live updates offline': 'ప్రత్యక్ష నవీకరణలు ఆఫ్‌లైన్‌లో ఉన్నాయి',
+  'Saving': 'భద్రపరుస్తోంది',
+  'Saved to Supabase': 'Supabaseలో భద్రపరచబడింది',
+  'Realtime connected': 'రియల్‌టైమ్ అనుసంధానం పూర్తయింది',
+  'Cloud sync ready': 'క్లౌడ్ సమకాలీకరణ సిద్ధంగా ఉంది',
+  'Local only': 'స్థానికంగా మాత్రమే',
+  'Weather unavailable': 'వాతావరణం అందుబాటులో లేదు',
 };
 
 const context = createContext<{
@@ -383,14 +491,39 @@ export function useLanguage() {
   return useContext(context);
 }
 
-export function translateText(text: string, language: AppLanguage) {
+export function translateText(text: string, language: AppLanguage): string {
   if (language === 'English') return text;
   const trimmed = text.trim();
   const exact = teluguCopy[trimmed];
   if (exact) return text.replace(trimmed, exact);
+  const trackedCount = /^(\d+) tracked$/.exec(trimmed);
+  if (trackedCount) return text.replace(trimmed, `${trackedCount[1]} నమోదు చేసినవి`);
+  const loggedCount = /^(\d+) logged$/.exec(trimmed);
+  if (loggedCount) return text.replace(trimmed, `${loggedCount[1]} నమోదు చేశారు`);
+  const searchAround = /^Search around (.+)\.$/.exec(trimmed);
+  if (searchAround) return text.replace(trimmed, `${searchAround[1]} ప్రాంతం చుట్టూ శోధించండి.`);
+  const exploreMap = /^Explore this area on (Google Maps|OpenStreetMap)$/.exec(trimmed);
+  if (exploreMap) return text.replace(trimmed, `ఈ ప్రాంతాన్ని ${exploreMap[1]}లో చూడండి`);
+  const nearbySearchFailed = /^Nearby store search failed \((\d+)\)\.$/.exec(trimmed);
+  if (nearbySearchFailed) return text.replace(trimmed, `సమీప దుకాణాల శోధన విఫలమైంది (${nearbySearchFailed[1]}). మళ్లీ ప్రయత్నించండి.`);
+  const shopDistance = /^(\d+(?:\.\d+)?) (m|km) away$/.exec(trimmed);
+  if (shopDistance) return text.replace(trimmed, `${shopDistance[1]} ${shopDistance[2] === 'm' ? 'మీ.' : 'కి.మీ.'} దూరంలో`);
+  const scoutingFactor = /^(seedling|vegetative|tillering|flowering|fruiting) stage increases scouting importance$/i.exec(trimmed);
+  if (scoutingFactor) {
+    const stageName = scoutingFactor[1][0].toUpperCase() + scoutingFactor[1].slice(1);
+    const stage = teluguCopy[stageName] ?? stageName;
+    return text.replace(trimmed, `${stage}లో పరిశీలనకు ప్రాధాన్యత పెరుగుతుంది`);
+  }
+  const portalError = /^This account belongs to the (farmer|gardener) portal\. Choose \1 login to continue\.$/i.exec(trimmed);
+  if (portalError) {
+    const portal = portalError[1].toLowerCase() === 'farmer' ? 'రైతు' : 'తోటమాలి';
+    return text.replace(trimmed, `ఈ ఖాతా ${portal} విభాగానికి చెందింది. కొనసాగడానికి ${portal} లాగిన్‌ను ఎంచుకోండి.`);
+  }
   if (trimmed.startsWith('Welcome back, ')) {
     return text.replace(trimmed, `తిరిగి స్వాగతం, ${trimmed.slice('Welcome back, '.length)}`);
   }
+  const localizedCrops = trimmed.replace(/\b(Paddy|Maize|Tomato|Potato|Groundnut|Cotton|Chilli|Soybean)\b/g, (crop) => teluguCopy[crop] ?? crop);
+  if (localizedCrops !== trimmed) return text.replace(trimmed, localizedCrops);
   return text;
 }
 
@@ -403,14 +536,14 @@ function localizeNode(node: ReactNode, translate: (text: string) => string): Rea
     const localized = translate(trimmed);
     return localized === trimmed ? node : node.replace(trimmed, localized);
   }
-  if (Array.isArray(node)) return node.map((child) => localizeNode(child, translate));
+  if (Array.isArray(node)) return Children.map(node, (child) => localizeNode(child, translate));
   if (!isValidElement(node)) return node;
 
   const props = node.props as Record<string, unknown>;
   const nextProps: Record<string, unknown> = { ...props };
   for (const [key, value] of Object.entries(props)) {
-    if (key === 'children') {
-      nextProps.children = localizeNode(value as ReactNode, translate);
+    if (key === 'children' || key === 'action') {
+      nextProps[key] = localizeNode(value as ReactNode, translate);
     } else if (textProps.has(key) && typeof value === 'string') {
       nextProps[key] = localizeNode(value, translate);
     }

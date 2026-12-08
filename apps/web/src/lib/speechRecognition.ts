@@ -1,4 +1,4 @@
-export type SpeechLanguage = 'en-IN' | 'hi-IN' | 'te-IN';
+export type SpeechLanguage = 'en-IN' | 'te-IN';
 
 function extensionForAudio(audio: Blob) {
   if (audio.type.includes('mp4')) return 'mp4';

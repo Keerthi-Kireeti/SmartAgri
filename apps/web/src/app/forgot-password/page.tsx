@@ -1,2 +1,2 @@
-import { AuthView } from "@/components/workspace-views";
-export default function ForgotPasswordPage() { return <AuthView mode="forgot-password" />; }
+import { redirect } from "next/navigation";
+export default function ForgotPasswordPage() { redirect("/login"); }

@@ -3,6 +3,7 @@ import type { AccountType, RouteKey } from '@/types';
 import { Logo } from '@/components/Logo';
 import { LogOut, Sprout, X } from 'lucide-react';
 import { loadFarmState } from '@/lib/farmState';
+import { LocalizedContent } from '@/agrismart/i18n';
 
 interface SidebarProps {
   current: RouteKey;
@@ -19,7 +20,7 @@ export function Sidebar({ current, accountType = 'farmer', onNavigate, onLogout,
     ? ['garden', 'pest-detection', 'alerts', 'ai-advisor'].includes(item.key)
     : item.key !== 'garden');
   return (
-    <>
+    <LocalizedContent><>
       {mobileOpen && (
         <div className="fixed inset-0 bg-neutral-900/40 backdrop-blur-sm z-40 lg:hidden" onClick={onCloseMobile} />
       )}
@@ -85,6 +86,6 @@ export function Sidebar({ current, accountType = 'farmer', onNavigate, onLogout,
           </button>
         </div>
       </aside>
-    </>
+    </></LocalizedContent>
   );
 }

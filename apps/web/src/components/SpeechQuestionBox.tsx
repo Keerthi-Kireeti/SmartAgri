@@ -257,13 +257,12 @@ export function SpeechQuestionBox({
               value={speechLanguage}
               onChange={event => {
                 const value = event.currentTarget.value;
-                if (value === 'en-IN' || value === 'hi-IN' || value === 'te-IN') setSpeechLanguage(value);
+                if (value === 'en-IN' || value === 'te-IN') setSpeechLanguage(value);
               }}
               disabled={listening || transcribing}
               className="input-field ml-2 py-2 disabled:opacity-60"
             >
               <option value="en-IN">English</option>
-              <option value="hi-IN">हिन्दी</option>
               <option value="te-IN">తెలుగు</option>
             </select>
           </label>

@@ -1,2 +1,2 @@
-import { AuthView } from "@/components/workspace-views";
-export default function ResetPasswordPage() { return <AuthView mode="reset-password" />; }
+import { redirect } from "next/navigation";
+export default function ResetPasswordPage() { redirect("/login"); }

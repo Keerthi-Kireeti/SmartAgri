@@ -135,10 +135,9 @@ function App({ initialRoute = 'landing' }: { initialRoute?: RouteKey }) {
     handleNavigate('landing');
   };
 
-  const isPasswordRecoveryRoute = typeof window !== 'undefined' && window.location.pathname === '/reset-password';
-  const portalRoute = authStatus === 'authenticated' && isPublicRoute(route) && !isPasswordRecoveryRoute
+  const portalRoute = authStatus === 'authenticated' && isPublicRoute(route)
     ? (accountType === 'gardener' ? 'garden' : 'dashboard')
-    : authStatus === 'authenticated' && accountType === 'gardener' && !isPasswordRecoveryRoute
+    : authStatus === 'authenticated' && accountType === 'gardener'
       ? (['garden', 'pest-detection', 'alerts', 'ai-advisor'].includes(route) ? route : 'garden')
       : authStatus === 'authenticated' && route === 'garden' ? 'dashboard' : route;
   const visibleRoute = authStatus === 'signed-out' && !isPublicRoute(route) ? 'login' : portalRoute;

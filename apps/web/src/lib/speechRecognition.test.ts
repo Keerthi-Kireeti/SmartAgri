@@ -25,7 +25,7 @@ describe('speech transcription client', () => {
       { status: 503 },
     )));
 
-    await expect(transcribeSpeech(new Blob(['recording']), 'hi-IN'))
+    await expect(transcribeSpeech(new Blob(['recording']), 'te-IN'))
       .rejects.toThrow('Python speech service is unavailable.');
   });
 

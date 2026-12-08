@@ -7,6 +7,7 @@ import { getCloudSyncStatus, subscribeCloudSyncStatus, type CloudSyncStatus } fr
 import { isCloudConfigured } from '@/lib/supabase';
 import { useCurrentTime } from '@/lib/useCurrentTime';
 import { isDueAfterDays, isDueAt } from '@/lib/reminderSchedule';
+import { LanguageSelector, LocalizedContent } from '@/agrismart/i18n';
 
 interface TopbarProps {
   accountType?: AccountType;
@@ -48,7 +49,7 @@ export function Topbar({ accountType = 'farmer', onOpenMobileNav, onNavigate }: 
     }
   }, [farm.gardenPlants, farm.reminders, now]);
   return (
-    <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-neutral-200/80">
+    <LocalizedContent><header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-neutral-200/80">
       <div className="flex items-center justify-between px-4 sm:px-6 py-3">
         <div className="flex items-center gap-3">
           <button onClick={onOpenMobileNav} className="lg:hidden p-2 rounded-lg hover:bg-neutral-100">
@@ -78,6 +79,7 @@ export function Topbar({ accountType = 'farmer', onOpenMobileNav, onNavigate }: 
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSelector />
           <button
             type="button"
             onClick={() => onNavigate('alerts')}
@@ -131,6 +133,6 @@ export function Topbar({ accountType = 'farmer', onOpenMobileNav, onNavigate }: 
 
         </div>
       </div>
-    </header>
+    </header></LocalizedContent>
   );
 }

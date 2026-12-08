@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
-const SUPPORTED_LANGUAGES = new Set(['en-IN', 'hi-IN', 'te-IN']);
+const SUPPORTED_LANGUAGES = new Set(['en-IN', 'te-IN']);
 const PYTHON_SPEECH_URL = process.env.SPEECH_RECOGNITION_URL
   ?? 'http://127.0.0.1:8000/transcribe';
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Audio recordings must be 15 MB or smaller.' }, { status: 413 });
   }
   if (typeof language !== 'string' || !SUPPORTED_LANGUAGES.has(language)) {
-    return NextResponse.json({ error: 'Choose English, Hindi, or Telugu.' }, { status: 400 });
+    return NextResponse.json({ error: 'Choose English or Telugu.' }, { status: 400 });
   }
 
   const pythonForm = new FormData();
