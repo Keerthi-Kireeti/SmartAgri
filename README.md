@@ -294,6 +294,10 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<supabase-anon-key>
 # Enable Places API (New) and restrict this key to the server and Places API.
 # GOOGLE_MAPS_API_KEY=<server-side-google-maps-api-key>
 
+# Required for generated AI Advisor responses; keep this key server-only.
+# GEMINI_API_KEY=<server-side-google-ai-api-key>
+# GEMINI_MODEL=gemini-2.5-flash
+
 # Optional server-only Python speech-service settings.
 # SPEECH_RECOGNITION_URL=http://127.0.0.1:8000/transcribe
 # SPEECH_SERVICE_TOKEN=<same-private-token-configured-on-the-speech-service>
@@ -365,10 +369,11 @@ python ml/train.py --config ml/config.example.json --smoke --run-dir ml/runs/smo
 ## Known limitations and responsible use
 
 - Crop suitability, yield, crop health, pest risk, water, fertilizer, and smart-plan values are deterministic heuristics or fixed-profile estimates; they are not calibrated forecasts, sensors, or agronomic prescriptions.
-- The AI Advisor is a keyword-routed, deterministic rules advisor, not a generative language model. It does not provide confirmed diagnosis or chemical dose recommendations.
+- The AI Advisor uses Google Gemini for contextual, conversational responses. Configure `GEMINI_API_KEY` server-side; the question and farm/image screening details are sent to Google, but the photo is not. It does not provide confirmed diagnoses or chemical dose recommendations.
 - Image classifier softmax scores are uncalibrated. Crop mismatch is handled cautiously, but general unknown-image, poor-image, and non-plant rejection has not been validated.
 - The rice model has poor held-out results and is explicitly experimental. It lacks bacterial leaf blight and was collected in a limited Bangladesh context. Other model results also need independent field validation.
 - The insect detector covers only 12 visible insect labels. No detections do not mean no pest is present.
+- The only image-linked pesticide active-ingredient candidate is *Bacillus thuringiensis* var. *kurstaki* for susceptible caterpillar larvae; broad detector labels are not confirmed species. Always verify the current India product label for both crop and pest before use. Other broad classes do not receive a guessed chemical recommendation.
 - Open-Meteo weather is forecast-provider data, not in-field sensor data. Browser and server weather paths have different caching and stale-data behavior.
 - Demo seed/catalog content and frontend sample states are not authoritative agronomic advice.
 - Dataset licensing, image provenance, geographic generalization, calibration, supported-device latency, and upload/privacy handling require further review before production claims.

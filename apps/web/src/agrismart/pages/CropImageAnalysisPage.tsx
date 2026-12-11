@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/Badge';
 import { SpeechQuestionBox } from '@/components/SpeechQuestionBox';
+import { PestTreatmentAdvice } from '@/components/PestTreatmentAdvice';
 import { saveFarmState, addAnalysisHistory, addActivity } from '@/lib/farmState';
 import { analyzePlantImage } from '@/lib/plantDiseaseModel';
 import { Camera, Upload, RotateCcw, CheckCircle2, AlertTriangle, XCircle, ScanSearch, Loader2, ArrowRight } from 'lucide-react';
@@ -374,12 +375,15 @@ export function CropImageAnalysisPage({ onNavigate, onAnalysisReady, onAskQuesti
                   <ul className="mt-2 space-y-2 text-sm text-neutral-600">
                     {result.pestDetections.map((detection, index) => (
                       <li key={`${detection.label}-${index}`} className="rounded-xl bg-neutral-50 p-3">
-                        <span className="font-medium">{detection.label}</span>
-                        <span> — {Math.round(detection.confidence * 100)}% model score</span>
-                        <span className="mt-1 block text-xs text-neutral-400">
-                          Box: {Math.round(detection.bbox.x * 100)}%, {Math.round(detection.bbox.y * 100)}% ·
-                          {' '}{Math.round(detection.bbox.width * 100)}% × {Math.round(detection.bbox.height * 100)}%
-                        </span>
+                        <div>
+                          <span className="font-medium">{detection.label}</span>
+                          <span> — {Math.round(detection.confidence * 100)}% model score</span>
+                          <span className="mt-1 block text-xs text-neutral-400">
+                            Box: {Math.round(detection.bbox.x * 100)}%, {Math.round(detection.bbox.y * 100)}% ·
+                            {' '}{Math.round(detection.bbox.width * 100)}% × {Math.round(detection.bbox.height * 100)}%
+                          </span>
+                        </div>
+                        <PestTreatmentAdvice label={detection.label} />
                       </li>
                     ))}
                   </ul>
