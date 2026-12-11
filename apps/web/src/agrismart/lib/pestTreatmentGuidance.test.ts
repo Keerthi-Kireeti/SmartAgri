@@ -18,10 +18,11 @@ describe('getPestTreatmentGuidance', () => {
     expect(guidance.guidance).toContain('Do not apply pesticide');
   });
 
-  it('does not treat a broad beetle label as a confirmed pest species', () => {
+  it('explains why a broad beetle label has no safe universal active ingredient', () => {
     const guidance = getPestTreatmentGuidance('Beetles');
 
     expect(guidance.activeIngredient).toBeNull();
-    expect(guidance.guidance).toContain('not a confirmed pest species');
+    expect(guidance.guidance).toContain('broad group, not a pest species');
+    expect(guidance.guidance).toContain('Do not spray based on this label');
   });
 });

@@ -1,7 +1,13 @@
 import { getPestTreatmentGuidance } from '@/agrismart/lib/pestTreatmentGuidance';
 import { useLanguage } from '@/agrismart/i18n';
 
-export function PestTreatmentAdvice({ label }: { label: string }) {
+interface Props {
+  label: string;
+  confidence?: number;
+  cropMismatch?: boolean;
+}
+
+export function PestTreatmentAdvice({ label, confidence, cropMismatch = false }: Props) {
   const treatment = getPestTreatmentGuidance(label);
   const { t } = useLanguage();
 
@@ -15,6 +21,16 @@ export function PestTreatmentAdvice({ label }: { label: string }) {
         </p>
       ) : (
         <p className="mt-2 text-sm font-semibold text-neutral-700">{t('No specific active ingredient suggested')}</p>
+      )}
+      {label.toLowerCase() === 'beetles' && typeof confidence === 'number' && (
+        <p className="mt-1 text-xs text-neutral-600">
+          {t('Beetle screening score')}: {Math.round(confidence * 100)}% ({t('not a calibrated probability')}).
+        </p>
+      )}
+      {cropMismatch && (
+        <p className="mt-1 text-xs font-medium text-amber-800">
+          {t('The crop classifier disagrees with the selected crop. Confirm the crop before choosing a crop-specific pesticide.')}
+        </p>
       )}
       <p className="mt-1 text-xs leading-5 text-neutral-600">{t(treatment.guidance)}</p>
       {treatment.registryUrl && (

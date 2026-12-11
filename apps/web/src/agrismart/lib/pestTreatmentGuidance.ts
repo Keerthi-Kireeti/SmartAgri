@@ -37,9 +37,17 @@ export function getPestTreatmentGuidance(label: string): PestTreatmentGuidance {
     };
   }
 
+  if (pest === 'beetles') {
+    return {
+      activeIngredient: null,
+      guidance:
+        '“Beetles” is a broad group, not a pest species; it can include beneficial insects and crop pests that need different treatments. Do not spray based on this label. Confirm the beetle species, crop, and feeding damage before matching a pesticide label.',
+    };
+  }
+
   return {
     activeIngredient: null,
     guidance:
-      'This broad detector class is not a confirmed pest species. Check the crop and visible damage, then verify an active ingredient whose Indian product label lists both that crop and pest before treating.',
+      'This detector class does not identify a pest species. Do not spray based on this result alone. Photograph the insect and damage clearly, confirm the crop and exact pest, then verify a product label that lists both before treating.',
   };
 }

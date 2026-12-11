@@ -366,7 +366,7 @@ export function CropImageAnalysisPage({ onNavigate, onAnalysisReady, onAskQuesti
                 </div>
               </div>
               <div>
-                <p className="text-sm font-semibold">Visible insect detections</p>
+                <p className="text-sm font-semibold">Detected insects and treatment guidance</p>
                 {result.pestDetectionError ? (
                   <p role="alert" className="mt-2 text-sm text-error-700">
                     Insect screening unavailable: {result.pestDetectionError}
@@ -383,13 +383,17 @@ export function CropImageAnalysisPage({ onNavigate, onAnalysisReady, onAskQuesti
                             {' '}{Math.round(detection.bbox.width * 100)}% × {Math.round(detection.bbox.height * 100)}%
                           </span>
                         </div>
-                        <PestTreatmentAdvice label={detection.label} />
+                        <PestTreatmentAdvice
+                          label={detection.label}
+                          confidence={detection.confidence}
+                          cropMismatch={result.symptoms[0]?.includes('did not match the selected crop') ?? false}
+                        />
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <p className="mt-2 text-sm text-neutral-500">
-                    No insect from the detector’s 12 classes was found. This does not prove the image is pest-free.
+                    No insect from the detector’s 12 classes was found, so this scan cannot match an active ingredient. This does not prove the image is pest-free.
                   </p>
                 )}
               </div>
@@ -412,7 +416,7 @@ export function CropImageAnalysisPage({ onNavigate, onAnalysisReady, onAskQuesti
             <div className="py-16 text-center">
               <ScanSearch size={38} className="mx-auto text-neutral-300" />
               <p className="mt-3 font-medium text-neutral-600">Awaiting a crop photo</p>
-              <p className="mt-1 text-sm text-neutral-400">Select the crop; analysis starts automatically after upload or capture.</p>
+              <p className="mt-1 text-sm text-neutral-400">Select the crop and upload a photo. After analysis, detected insects and any supported active-ingredient guidance appear here.</p>
             </div>
           )}
         </div>
@@ -439,7 +443,15 @@ export function CropImageAnalysisPage({ onNavigate, onAnalysisReady, onAskQuesti
       </div>
 
       <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-xs text-neutral-500">
-        Paddy uses an experimental low-accuracy RiceLeafDiseaseBD v3 classifier: its date-held-out test accuracy was 50% and macro-F1 was 0.36. It screens only six dataset labels—healthy, blast, brown spot, leaf smut, rice tungro, and sheath blight—and does not cover bacterial leaf blight or every rice disease. Images were collected in Bangladesh. Dataset: <a className="underline" href="https://doi.org/10.17632/86s4jzj2m4.3" target="_blank" rel="noreferrer">RiceLeafDiseaseBD v3 by Munna et al. (2026)</a>, licensed under <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. The Kaggle crop-condition classifier covers 22 labels across cashew, cassava, maize, and tomato, including some pest-labelled classes; its separate detector recognizes 12 visible insect classes. Scores are not calibrated probabilities, and results are not confirmed diagnoses or pesticide recommendations.
+        <p>
+          Paddy uses an experimental low-accuracy RiceLeafDiseaseBD v3 classifier: its date-held-out test accuracy was 50% and macro-F1 was 0.36. It screens only six dataset labels—healthy, blast, brown spot, leaf smut, rice tungro, and sheath blight—and does not cover bacterial leaf blight or every rice disease. Images were collected in Bangladesh. Dataset: <a className="underline" href="https://doi.org/10.17632/86s4jzj2m4.3" target="_blank" rel="noreferrer">RiceLeafDiseaseBD v3 by Munna et al. (2026)</a>, licensed under <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+        </p>
+        <p className="mt-2">
+          The Kaggle crop-condition classifier covers 22 labels across cashew, cassava, maize, and tomato, including some pest-labelled classes; its separate detector recognizes 12 visible insect classes. Scores are not calibrated probabilities or confirmed diagnoses.
+        </p>
+        <p className="mt-2">
+          Any active ingredient shown is only a candidate to verify against the current Indian product label for the exact crop and pest, not a pesticide prescription.
+        </p>
       </div>
 
       <canvas ref={canvasRef} className="hidden" />
