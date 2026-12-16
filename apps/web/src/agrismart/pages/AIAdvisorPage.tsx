@@ -42,6 +42,7 @@ export function AIAdvisorPage({
   const [showNearbyStores, setShowNearbyStores] = useState(false);
   const [isReplying, setIsReplying] = useState(false);
   const [advisorError, setAdvisorError] = useState('');
+  const [failedQuestion, setFailedQuestion] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const isGardener = accountType === 'gardener';
   const weather = farm.profileConfigured ? farm.weather : null;
@@ -50,7 +51,7 @@ export function AIAdvisorPage({
     ref.current?.scrollTo({ top: ref.current.scrollHeight, behavior: 'smooth' });
   }, [messages, isReplying]);
 
-  const send = useCallback(async (text = input.trim()) => {
+  const send = useCallback(async (text = input.trim(), isRetry = false) => {
     if (!text || isReplying) return;
 
     const lastAnsweredIndex = messages.findLastIndex(message => message.role === 'assistant');
@@ -60,8 +61,9 @@ export function AIAdvisorPage({
     }));
     setInput('');
     setAdvisorError('');
+    if (!isRetry) setFailedQuestion('');
     setShowNearbyStores(asksAboutPesticides(text));
-    setMessages(current => [...current, { role: 'user', text, at: Date.now() }]);
+    if (!isRetry) setMessages(current => [...current, { role: 'user', text, at: Date.now() }]);
     setIsReplying(true);
 
     const pestDetections = analysis?.pestDetections ?? [];
@@ -110,10 +112,12 @@ export function AIAdvisorPage({
 
       const answer = result.answer.trim();
       setMessages(current => [...current, { role: 'assistant', text: answer, at: Date.now() }]);
+      setFailedQuestion('');
       addActivity({ type: 'plan', title: 'Advisor question answered', detail: text });
       trackCloudWrite(saveAdvisorExchange(text, answer), 'Advisor history cloud save');
     } catch (error) {
       setAdvisorError(error instanceof Error ? error.message : 'The AI advisor is temporarily unavailable. Please try again.');
+      setFailedQuestion(text);
     } finally {
       setIsReplying(false);
     }
@@ -208,7 +212,12 @@ export function AIAdvisorPage({
               </div>
             )}
           </div>
-          {advisorError && <p role="alert" className="mx-4 rounded-lg bg-error-50 p-3 text-sm text-error-700">{t(advisorError)}</p>}
+          {advisorError && (
+            <p role="alert" className="mx-4 flex items-center justify-between gap-3 rounded-lg bg-error-50 p-3 text-sm text-error-700">
+              <span>{t(advisorError)}</span>
+              {failedQuestion && <button type="button" className="shrink-0 font-semibold underline" onClick={() => void send(failedQuestion, true)}>{t('Retry')}</button>}
+            </p>
+          )}
           <div className="border-t border-neutral-200 p-4">
             <p className="mb-2 text-xs font-medium text-neutral-500">{t('Suggested questions')}</p>
             <div className="mb-3 flex flex-wrap gap-2">

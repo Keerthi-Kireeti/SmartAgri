@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 const MAX_REQUEST_BYTES = 20 * 1024;
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const messageSchema = z.object({
   role: z.enum(['user', 'model']),
   text: z.string().trim().min(1).max(1000),
@@ -80,6 +81,28 @@ function makePromptContext(context: z.infer<typeof requestSchema>['context']) {
   });
 }
 
+function getGeminiModel() {
+  const configuredModel = process.env.GEMINI_MODEL?.trim();
+  // Gemini 2.5 Flash now routes to Gemini 3.5 Flash-Lite. Use the replacement
+  // directly and keep deployments with the old value on the supported default.
+  return !configuredModel || configuredModel === 'gemini-2.5-flash'
+    ? DEFAULT_GEMINI_MODEL
+    : configuredModel;
+}
+
+function getProviderErrorMessage(status: number) {
+  if (status === 401 || status === 403) {
+    return 'Gemini rejected the API key or project. Check GEMINI_API_KEY and Gemini API access in Google AI Studio.';
+  }
+  if (status === 404) {
+    return 'Gemini could not find the configured model. Check GEMINI_MODEL or remove it to use the current default.';
+  }
+  if (status === 429) {
+    return 'Gemini quota is unavailable. Check your API limits and try again later.';
+  }
+  return 'The AI advisor could not generate a reply. Please try again.';
+}
+
 export async function POST(request: Request) {
   if (process.env.NODE_ENV !== 'development') {
     const client = await createServerSupabaseClient();
@@ -117,7 +140,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'The advisor request is incomplete or invalid.' }, { status: 400 });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     return NextResponse.json({
       error: 'The Gemini advisor is not configured. Set GEMINI_API_KEY on the server and restart the app.',
@@ -140,9 +163,10 @@ export async function POST(request: Request) {
   while (contents[0]?.role === 'model') contents.shift();
 
   let response: Response;
+  const model = getGeminiModel();
   try {
     response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL ?? 'gemini-2.5-flash'}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
         headers: {
@@ -156,7 +180,6 @@ export async function POST(request: Request) {
           contents,
           generationConfig: {
             maxOutputTokens: 900,
-            temperature: 0.4,
           },
         }),
         cache: 'no-store',
@@ -170,7 +193,7 @@ export async function POST(request: Request) {
 
   if (!response.ok) {
     console.error('advisor_provider_error', response.status);
-    return NextResponse.json({ error: 'The AI advisor could not generate a reply. Please try again.' }, { status: 502 });
+    return NextResponse.json({ error: getProviderErrorMessage(response.status) }, { status: 502 });
   }
 
   let result: {

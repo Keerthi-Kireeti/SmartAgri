@@ -296,7 +296,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<supabase-anon-key>
 
 # Required for generated AI Advisor responses; keep this key server-only.
 # GEMINI_API_KEY=<server-side-google-ai-api-key>
-# GEMINI_MODEL=gemini-2.5-flash
+# GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Optional server-only Python speech-service settings.
 # SPEECH_RECOGNITION_URL=http://127.0.0.1:8000/transcribe
