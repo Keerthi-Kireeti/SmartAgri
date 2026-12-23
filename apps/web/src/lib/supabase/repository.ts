@@ -131,8 +131,8 @@ export async function saveAdvisorMessage(input: { conversationId?: string; langu
   const client = clientOrThrow(); const user = await getCurrentUser();
   if (!user) throw new Error("You must be signed in.");
   let conversationId = input.conversationId;
-  if (!conversationId) { const created = await client.from("advisor_conversations").insert({ owner_id: user.id, farm_id: await firstOwnedFarmId(), selected_language: input.language, metadata: { status: "demonstration" } }).select("id").single(); if (created.error) throw created.error; conversationId = created.data.id; }
-  const { error } = await client.from("advisor_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: input.role, content: input.content, metadata: { status: "demonstration" } });
+  if (!conversationId) { const created = await client.from("advisor_conversations").insert({ owner_id: user.id, farm_id: await firstOwnedFarmId(), selected_language: input.language, metadata: { source: "gemini-advisor" } }).select("id").single(); if (created.error) throw created.error; conversationId = created.data.id; }
+  const { error } = await client.from("advisor_messages").insert({ conversation_id: conversationId, owner_id: user.id, role: input.role, content: input.content, metadata: { source: "gemini-advisor" } });
   if (error) throw error;
   return conversationId;
 }

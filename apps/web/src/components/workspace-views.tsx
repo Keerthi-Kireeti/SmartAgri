@@ -7,9 +7,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { ArrowRight, Check, CheckCircle2, Clock3, CloudUpload, Droplets, FileCheck2, ImagePlus, Leaf, LoaderCircle, MapPin, MessageCircle, Pause, Play, RotateCcw, Save, Send, ShieldAlert, Sprout, Trash2, Waves, X } from "lucide-react";
 import { DemoBanner, PageHeader } from "@/components/app-shell";
-import { calculateFertilizer, calculateIrrigation, demoSchemas, formatDuration, getDemoAdvisorReply } from "@/lib/demo-services";
+import { calculateFertilizer, calculateIrrigation, demoSchemas, formatDuration } from "@/lib/demo-services";
 import { addDemoFarm, listDemoFarms, listDemoHistory, recordDemoHistory, updateDemoFarm } from "@/lib/demo-repository";
-import { crops, demoStamp, farms, fertilizerProducts, pestReports, type Language, type SoilType } from "@/lib/farmwise-types";
+import { crops, demoStamp, farms, fertilizerProducts, pestReports, type Farm, type Language, type SoilType } from "@/lib/farmwise-types";
 import { authErrorMessage } from "@/lib/supabase/auth";
 import { createBrowserSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/config";
 import { createUserFarm, getUserProfile, listUserFarms, listUserHistory, saveAdvisorMessage, saveFertilizerLog, saveIrrigationLog, saveOnboarding, savePestReport, updateUserFarm, updateUserProfile } from "@/lib/supabase/repository";
@@ -67,15 +67,161 @@ export function FertilizerView() {
 }
 
 type ChatMessage = { role: "farmer" | "advisor"; text: string };
+type GeminiHistoryItem = { role: "user" | "model"; text: string };
 const prompts = ["How can I prepare for this season?", "What should I check before watering?", "How do I record crop symptoms?"];
-export function AdvisorView() {
-  const [language, setLanguage] = useState<Language>("English"); const [input, setInput] = useState(""); const [messages, setMessages] = useState<ChatMessage[]>([]); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [conversationId, setConversationId] = useState<string>(); const scrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, busy]);
-  async function send(text = input) { const clean = text.trim(); if (!clean || busy) return; setError(""); setMessages((all) => [...all, { role: "farmer", text: clean }]); setInput(""); setBusy(true); try { let activeConversation = conversationId; if (isSupabaseConfigured()) { activeConversation = await saveAdvisorMessage({ conversationId: activeConversation, language, role: "farmer", content: clean }); setConversationId(activeConversation); } await new Promise((resolve) => window.setTimeout(resolve, 900)); const reply = getDemoAdvisorReply(language); setMessages((all) => [...all, { role: "advisor", text: reply }]); if (isSupabaseConfigured() && activeConversation) await saveAdvisorMessage({ conversationId: activeConversation, language, role: "advisor", content: reply }); } catch { setError("Your message could not be saved. Please try again."); } finally { setBusy(false); } }
-  function clear() { if (messages.length && !window.confirm("Clear this demonstration chat?")) return; setMessages([]); setError(""); }
-  return <div className="page-stack"><PageHeader eyebrow="ASK FARMWISEAI" title="A little help, in your language" description="Explore farming questions with a clearly marked sample advisor." action={<button className="button button-outline button-small" onClick={clear}><Trash2 size={15} /> Clear chat</button>} /><DemoBanner>This is a simulated advisor. Responses are examples, not expert guidance; no AI provider is connected.</DemoBanner><div className="advisor-layout"><section className="panel chat-panel"><div className="chat-toolbar"><div><span className="advisor-avatar"><Sprout size={17} /></span><span><b>FarmWise guide</b><small><i /> Demonstration mode</small></span></div><label className="language-select"><span className="sr-only">Response language</span><select value={language} onChange={(event) => setLanguage(event.target.value as Language)}><option>English</option><option>తెలుగు</option><option>हिन्दी</option></select></label></div><div className="chat-messages" ref={scrollRef} aria-live="polite">{messages.length === 0 ? <div className="chat-empty"><span className="empty-illustration"><MessageCircle size={24} /></span><h2>What’s on your mind?</h2><p>Try a question to see how the advisor experience works.</p><div className="prompt-list">{prompts.map((prompt) => <button key={prompt} onClick={() => send(prompt)}>{prompt}<ArrowRight size={14} /></button>)}</div></div> : messages.map((message, index) => <div key={`${message.role}-${index}`} className={`chat-message ${message.role}`}><span className="chat-sender">{message.role === "farmer" ? "You" : `FarmWise guide · ${language}`}</span><div>{message.text}</div></div>)}{busy && <div className="chat-message advisor"><span className="chat-sender">FarmWise guide · {language}</span><div className="typing"><i /><i /><i /></div></div>}{error && <div className="field-error" role="alert">{error} <button onClick={() => send()}>Retry</button></div>}</div><form className="chat-composer" onSubmit={(event) => { event.preventDefault(); send(); }}><Input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Write your question…" aria-label="Message for demonstration advisor" /><button className="button button-primary" disabled={!input.trim() || busy} aria-label="Send message"><Send size={16} /><span>Send</span></button><small>Sample responses can’t verify farm conditions or replace local expertise.</small></form></section><aside className="panel context-panel farm-context-card"><div className="panel-kicker">SELECTED FARM CONTEXT · DEMO</div><h3>{farms[0].name}</h3><p><MapPin size={14} /> {farms[0].location}</p><div className="context-farm-facts"><span><b>Soil</b>{farms[0].soil}</span><span><b>Area</b>{farms[0].area} {farms[0].unit}</span><span><b>Crop</b>{farms[0].crop}</span><span><b>Weather</b>Unavailable · sample</span></div><div className="advisory-note">Farm context shown here is fictional demo data. No private farm records are being sent.</div></aside></div></div>;
-}
 
+export function AdvisorView() {
+  const [language, setLanguage] = useState<Language>("English");
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [failedQuestion, setFailedQuestion] = useState("");
+  const [conversationId, setConversationId] = useState<string>();
+  const [selectedFarm, setSelectedFarm] = useState<Farm>(farms[0]);
+  const [hasSavedFarm, setHasSavedFarm] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, busy]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    void listUserFarms().then((savedFarms) => {
+      if (!active || !savedFarms[0]) return;
+      setSelectedFarm(savedFarms[0]);
+      setHasSavedFarm(true);
+    }).catch((farmError) => {
+      console.warn("Saved farm context could not be loaded for the advisor.", farmError);
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function send(text = input, retry = false) {
+    const clean = text.trim();
+    if (!clean || busy) return;
+
+    const previousMessages = retry ? messages.slice(0, -1) : messages;
+    const lastAnsweredIndex = previousMessages.findLastIndex((message) => message.role === "advisor");
+    const history: GeminiHistoryItem[] = lastAnsweredIndex < 0
+      ? []
+      : previousMessages.slice(0, lastAnsweredIndex + 1).slice(-8).map((message) => ({
+          role: message.role === "advisor" ? "model" : "user",
+          text: message.text,
+        }));
+    if (history[0]?.role === "model") history.shift();
+
+    setError("");
+    if (!retry) {
+      setFailedQuestion("");
+      setMessages((all) => [...all, { role: "farmer", text: clean }]);
+    }
+    setInput("");
+    setBusy(true);
+
+    try {
+      const response = await fetch("/api/advisor", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          question: clean,
+          language,
+          accountType: "farmer",
+          history,
+          context: {
+            crop: selectedFarm.crop,
+            growthStage: "Not specified",
+            soilType: selectedFarm.soil,
+            soilPh: null,
+            areaHectares: selectedFarm.unit === "hectares" ? selectedFarm.area : selectedFarm.area * 0.404686,
+            weather: null,
+            analysis: null,
+            gardenPlants: [],
+          },
+        }),
+      });
+      const result = await response.json() as { answer?: unknown; error?: unknown };
+      if (!response.ok) {
+        throw new Error(typeof result.error === "string" ? result.error : "The AI advisor is temporarily unavailable. Please try again.");
+      }
+      if (typeof result.answer !== "string" || !result.answer.trim()) {
+        throw new Error("The AI advisor returned no answer. Please try again.");
+      }
+
+      const answer = result.answer.trim();
+      setMessages((all) => [...all, { role: "advisor", text: answer }]);
+      setFailedQuestion("");
+
+      if (isSupabaseConfigured()) {
+        try {
+          let activeConversation = conversationId;
+          activeConversation = await saveAdvisorMessage({ conversationId: activeConversation, language, role: "farmer", content: clean });
+          setConversationId(activeConversation);
+          await saveAdvisorMessage({ conversationId: activeConversation, language, role: "advisor", content: answer });
+        } catch (saveError) {
+          console.warn("Advisor answer could not be saved to chat history.", saveError);
+        }
+      }
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "The AI advisor is temporarily unavailable. Please try again.");
+      setFailedQuestion(clean);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function clear() {
+    if (busy) return;
+    if (messages.length && !window.confirm("Clear this chat?")) return;
+    setMessages([]);
+    setError("");
+    setFailedQuestion("");
+    setConversationId(undefined);
+  }
+
+  return <div className="page-stack">
+    <PageHeader
+      eyebrow="ASK FARMWISEAI"
+      title="A little help, in your language"
+      description="Ask a question and get a contextual response from Gemini."
+      action={<button className="button button-outline button-small" onClick={clear} disabled={busy}><Trash2 size={15} /> Clear chat</button>}
+    />
+    <div className="advisor-layout">
+      <section className="panel chat-panel">
+        <div className="chat-toolbar">
+          <div><span className="advisor-avatar"><Sprout size={17} /></span><span><b>FarmWise guide</b><small><i /> Gemini advisor</small></span></div>
+          <label className="language-select"><span className="sr-only">Response language</span><select value={language} onChange={(event) => setLanguage(event.target.value as Language)}><option>English</option><option>తెలుగు</option><option>हिन्दी</option></select></label>
+        </div>
+        <div className="chat-messages" ref={scrollRef} aria-live="polite">
+          {messages.length === 0
+            ? <div className="chat-empty"><span className="empty-illustration"><MessageCircle size={24} /></span><h2>What’s on your mind?</h2><p>Ask about crops, soil, water planning, or plant symptoms.</p><div className="prompt-list">{prompts.map((prompt) => <button key={prompt} onClick={() => void send(prompt)}>{prompt}<ArrowRight size={14} /></button>)}</div></div>
+            : messages.map((message, index) => <div key={message.role + "-" + index} className={"chat-message " + message.role}><span className="chat-sender">{message.role === "farmer" ? "You" : "FarmWise guide · " + language}</span><div>{message.text}</div></div>)}
+          {busy && <div className="chat-message advisor"><span className="chat-sender">FarmWise guide · {language}</span><div className="typing"><i /><i /><i /></div></div>}
+          {error && <div className="field-error" role="alert">{error} {failedQuestion && <button type="button" onClick={() => void send(failedQuestion, true)}>Retry</button>}</div>}
+        </div>
+        <form className="chat-composer" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+          <Input value={input} onChange={(event) => setInput(event.target.value)} maxLength={1000} placeholder="Write your question…" aria-label="Message for Gemini advisor" />
+          <button className="button button-primary" disabled={!input.trim() || busy} aria-label="Send message"><Send size={16} /><span>Send</span></button>
+          <small>Your question and farm details are sent to Google Gemini. Photos are not sent. Responses are general guidance, not diagnoses.</small>
+        </form>
+      </section>
+      <aside className="panel context-panel farm-context-card">
+        <div className="panel-kicker">{hasSavedFarm ? "SAVED FARM CONTEXT" : "SAMPLE FARM CONTEXT"}</div>
+        <h3>{selectedFarm.name}</h3>
+        <p><MapPin size={14} /> {selectedFarm.location}</p>
+        <div className="context-farm-facts">
+          <span><b>Soil</b>{selectedFarm.soil}</span>
+          <span><b>Area</b>{selectedFarm.area} {selectedFarm.unit}</span>
+          <span><b>Crop</b>{selectedFarm.crop}</span>
+          <span><b>Weather</b>Unavailable</span>
+        </div>
+        <div className="advisory-note">{hasSavedFarm ? "Your saved crop, soil, and farm area are included with each question. No uploaded photos are sent." : "Sample context is used until you create a saved farm. Add one to personalize your replies."}</div>
+      </aside>
+    </div>
+  </div>;
+}
 export function AuthView({ mode }: { mode: "login" | "signup" }) {
   const [showPassword, setShowPassword] = useState(false); const [busy, setBusy] = useState(false); const [message, setMessage] = useState(""); const [error, setError] = useState(""); const [password, setPassword] = useState("");
   const router = useRouter();

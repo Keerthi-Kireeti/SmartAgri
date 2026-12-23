@@ -6,7 +6,7 @@ import { addActivity } from '@/lib/farmState';
 import { useFarmState } from '@/lib/useFarmState';
 import { saveAdvisorExchange } from '@/lib/cloudSync';
 import { trackCloudWrite } from '@/lib/cloudSyncStatus';
-import { Bot, Send, Sprout, Bug, Droplets, CloudRain, Loader2, RefreshCw } from 'lucide-react';
+import { Bot, Send, Sprout, Bug, Droplets, CloudRain, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import type { CropAnalysisResult } from '@/types';
 import { useLiveFarmWeather } from '@/lib/useLiveFarmWeather';
 import { NearbyAgriStores } from '@/components/NearbyAgriStores';
@@ -155,6 +155,14 @@ export function AIAdvisorPage({
   const storeLongitude = hasProfileCoordinates ? farm.profile.longitude : farm.weather?.longitude;
   const storeLocationLabel = farm.profile.locationName || farm.weather?.resolvedLocation;
   const humidity = weather ? `${weather.humidity}%` : 'Unavailable';
+  function clearChat() {
+    if (isReplying) return;
+    if (messages.length && !window.confirm('Clear this chat?')) return;
+    setMessages([]);
+    setAdvisorError('');
+    setFailedQuestion('');
+    setShowNearbyStores(false);
+  }
   const summary = isGardener
     ? [
         [Sprout, `${farm.gardenPlants.length} tracked`, 'Garden plants'],
@@ -176,11 +184,14 @@ export function AIAdvisorPage({
           title={isGardener ? 'Garden Advisor' : 'Live Farm Advisor'}
           subtitle={isGardener ? 'Personalized guidance based on your saved garden and questions' : 'Personalized answers using your farm context, latest image screening, and refreshed weather'}
           icon={<Bot size={22} />}
-          action={isGardener ? undefined : (
-            <button onClick={() => void refresh(!hasLocation)} disabled={refreshing} className="btn-secondary flex items-center gap-2">
-              {refreshing ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
-              {hasLocation ? 'Refresh live context' : 'Use GPS for live context'}
-            </button>
+          action={(
+            <div className="flex flex-wrap gap-2">
+              {!isGardener && <button onClick={() => void refresh(!hasLocation)} disabled={refreshing} className="btn-secondary flex items-center gap-2">
+                {refreshing ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
+                {hasLocation ? 'Refresh live context' : 'Use GPS for live context'}
+              </button>}
+              <button onClick={clearChat} disabled={isReplying} className="btn-secondary flex items-center gap-2 disabled:opacity-50"><Trash2 size={16} /> Clear chat</button>
+            </div>
           )}
         />
         {!isGardener && weatherError && (

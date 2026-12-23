@@ -137,9 +137,9 @@ function App({ initialRoute = 'landing' }: { initialRoute?: RouteKey }) {
 
   const portalRoute = authStatus === 'authenticated' && isPublicRoute(route)
     ? (accountType === 'gardener' ? 'garden' : 'dashboard')
-    : authStatus === 'authenticated' && accountType === 'gardener'
-      ? (['garden', 'pest-detection', 'alerts', 'ai-advisor'].includes(route) ? route : 'garden')
-      : authStatus === 'authenticated' && route === 'garden' ? 'dashboard' : route;
+    : authStatus === 'authenticated' && accountType === 'farmer' && route === 'garden'
+      ? 'dashboard'
+      : route;
   const visibleRoute = authStatus === 'signed-out' && !isPublicRoute(route) ? 'login' : portalRoute;
   useEffect(() => {
     if (authStatus === 'authenticated' && portalRoute !== route) {

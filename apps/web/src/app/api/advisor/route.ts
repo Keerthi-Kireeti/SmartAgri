@@ -11,14 +11,14 @@ const messageSchema = z.object({
 
 const requestSchema = z.object({
   question: z.string().trim().min(1).max(1000),
-  language: z.enum(['English', 'తెలుగు']),
+  language: z.enum(['English', 'తెలుగు', 'हिन्दी']),
   accountType: z.enum(['farmer', 'gardener']),
   history: z.array(messageSchema).max(8),
   context: z.object({
     crop: z.string().trim().max(80),
     growthStage: z.string().trim().max(40),
     soilType: z.string().trim().max(40),
-    soilPh: z.number().finite().min(0).max(14),
+    soilPh: z.number().finite().min(0).max(14).nullable(),
     areaHectares: z.number().finite().min(0).max(1_000_000),
     weather: z.object({
       temperature: z.number().finite().min(-80).max(80),
@@ -45,7 +45,7 @@ const requestSchema = z.object({
   }),
 });
 
-function getSystemInstruction(language: 'English' | 'తెలుగు', accountType: 'farmer' | 'gardener') {
+function getSystemInstruction(language: 'English' | 'తెలుగు' | 'हिन्दी', accountType: 'farmer' | 'gardener') {
   const audience = accountType === 'gardener' ? 'a home gardener' : 'a farmer';
   return `You are AgriSmart, a practical agricultural advisor helping ${audience} in India. Reply only in ${language}. Be clear, friendly, and easy to understand. Use short paragraphs and numbered steps where useful. Explain unfamiliar terms in plain language, give an immediate practical next step, and ask at most one focused follow-up question if essential.
 

@@ -16,9 +16,7 @@ interface SidebarProps {
 
 export function Sidebar({ current, accountType = 'farmer', onNavigate, onLogout, mobileOpen, onCloseMobile }: SidebarProps) {
   const farm = loadFarmState();
-  const navItems = NAV_ITEMS.filter((item) => accountType === 'gardener'
-    ? ['garden', 'pest-detection', 'alerts', 'ai-advisor'].includes(item.key)
-    : item.key !== 'garden');
+  const navItems = NAV_ITEMS.filter((item) => accountType === 'gardener' || item.key !== 'garden');
   return (
     <LocalizedContent><>
       {mobileOpen && (

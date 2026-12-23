@@ -7,6 +7,7 @@ import {
   Droplets,
   Map,
   Bot,
+  Bell,
   BarChart3,
   ClipboardList,
   Flower2,
@@ -30,6 +31,7 @@ export const NAV_ITEMS: NavEntry[] = [
   { key: 'resource-optimization', label: 'Resource Optimization', icon: Droplets },
   { key: 'farm-map', label: 'Farm Map', icon: Map },
   { key: 'ai-advisor', label: 'AI Farm Advisor', icon: Bot },
+  { key: 'alerts', label: 'Reminders & Alerts', icon: Bell },
   { key: 'analytics', label: 'Analytics', icon: BarChart3 },
   { key: 'smart-plan', label: 'AI Smart Farming Plan', icon: ClipboardList },
 ];

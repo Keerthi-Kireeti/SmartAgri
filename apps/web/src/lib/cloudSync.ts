@@ -104,7 +104,7 @@ export async function saveAdvisorExchange(question: string, answer: string): Pro
   if (!user) return false;
   const { data: conversation, error: conversationError } = await supabase
     .from('advisor_conversations')
-    .insert({ owner_id: user.id, metadata: { source: 'rules-advisor' } })
+    .insert({ owner_id: user.id, metadata: { source: 'gemini-advisor' } })
     .select('id')
     .single();
   if (conversationError) throw conversationError;

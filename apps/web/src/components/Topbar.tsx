@@ -23,9 +23,7 @@ export function Topbar({ accountType = 'farmer', onOpenMobileNav, onNavigate }: 
   const now = useCurrentTime();
   const notifiedReminderKeys = useRef(new Set<string>());
   useEffect(() => subscribeCloudSyncStatus(setSyncStatus), []);
-  const navItems = NAV_ITEMS.filter((item) => accountType === 'gardener'
-    ? ['garden', 'pest-detection', 'alerts', 'ai-advisor'].includes(item.key)
-    : item.key !== 'garden');
+  const navItems = NAV_ITEMS.filter((item) => accountType === 'gardener' || item.key !== 'garden');
   const matches = query.trim()
     ? navItems.filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 5)
     : [];
