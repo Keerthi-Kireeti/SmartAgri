@@ -22,6 +22,26 @@ interface Props {
 
 type Message = { role: 'user' | 'assistant'; text: string; at: number };
 type GeminiHistoryItem = { role: 'user' | 'model'; text: string };
+const MAX_HISTORY_CHARS = 12_000;
+
+function getRecentHistory(messages: Message[]): GeminiHistoryItem[] {
+  const lastAnsweredIndex = messages.findLastIndex(message => message.role === 'assistant');
+  if (lastAnsweredIndex < 0) return [];
+  const completeTurns = messages.slice(0, lastAnsweredIndex + 1).slice(-8).map(message => ({
+    role: message.role === 'assistant' ? 'model' as const : 'user' as const,
+    text: message.text,
+  }));
+  const history: GeminiHistoryItem[] = [];
+  let chars = 0;
+  for (let index = completeTurns.length - 1; index >= 0; index -= 1) {
+    const turn = completeTurns[index];
+    if (chars + turn.text.length > MAX_HISTORY_CHARS) break;
+    history.unshift(turn);
+    chars += turn.text.length;
+  }
+  while (history[0]?.role === 'model') history.shift();
+  return history;
+}
 
 function asksAboutPesticides(question: string) {
   return /\b(pesticide|insecticide|spray|chemical|fungicide|herbicide|medicine)\b|which product|పురుగుమందు|చీడపీడల మందు|స్ప్రే|రసాయనం/i.test(question);
@@ -54,11 +74,7 @@ export function AIAdvisorPage({
   const send = useCallback(async (text = input.trim(), isRetry = false) => {
     if (!text || isReplying) return;
 
-    const lastAnsweredIndex = messages.findLastIndex(message => message.role === 'assistant');
-    const history: GeminiHistoryItem[] = messages.slice(0, lastAnsweredIndex + 1).slice(-8).map(message => ({
-      role: message.role === 'assistant' ? 'model' : 'user',
-      text: message.text,
-    }));
+    const history = getRecentHistory(messages);
     setInput('');
     setAdvisorError('');
     if (!isRetry) setFailedQuestion('');

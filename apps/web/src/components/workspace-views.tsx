@@ -69,6 +69,27 @@ export function FertilizerView() {
 type ChatMessage = { role: "farmer" | "advisor"; text: string };
 type GeminiHistoryItem = { role: "user" | "model"; text: string };
 const prompts = ["How can I prepare for this season?", "What should I check before watering?", "How do I record crop symptoms?"];
+const MAX_HISTORY_CHARS = 12_000;
+
+function getRecentHistory(messages: ChatMessage[], lastAnsweredIndex: number): GeminiHistoryItem[] {
+  if (lastAnsweredIndex < 0) return [];
+  const completeTurns = messages.slice(0, lastAnsweredIndex + 1).slice(-8).map((message) => ({
+    role: message.role === "advisor" ? "model" as const : "user" as const,
+    text: message.text,
+  }));
+  // Retain the newest complete exchanges while preventing long answers from
+  // pushing a follow-up request over the advisor route's body-size limit.
+  const history: GeminiHistoryItem[] = [];
+  let chars = 0;
+  for (let index = completeTurns.length - 1; index >= 0; index -= 1) {
+    const turn = completeTurns[index];
+    if (chars + turn.text.length > MAX_HISTORY_CHARS) break;
+    history.unshift(turn);
+    chars += turn.text.length;
+  }
+  while (history[0]?.role === "model") history.shift();
+  return history;
+}
 
 export function AdvisorView() {
   const [language, setLanguage] = useState<Language>("English");
@@ -105,13 +126,7 @@ export function AdvisorView() {
 
     const previousMessages = retry ? messages.slice(0, -1) : messages;
     const lastAnsweredIndex = previousMessages.findLastIndex((message) => message.role === "advisor");
-    const history: GeminiHistoryItem[] = lastAnsweredIndex < 0
-      ? []
-      : previousMessages.slice(0, lastAnsweredIndex + 1).slice(-8).map((message) => ({
-          role: message.role === "advisor" ? "model" : "user",
-          text: message.text,
-        }));
-    if (history[0]?.role === "model") history.shift();
+    const history = getRecentHistory(previousMessages, lastAnsweredIndex);
 
     setError("");
     if (!retry) {

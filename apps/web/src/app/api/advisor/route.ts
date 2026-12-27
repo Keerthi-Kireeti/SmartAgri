@@ -6,7 +6,9 @@ const MAX_REQUEST_BYTES = 20 * 1024;
 const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const messageSchema = z.object({
   role: z.enum(['user', 'model']),
-  text: z.string().trim().min(1).max(1000),
+  // Model replies can be substantially longer than the user's 1,000 character
+  // question limit. Keep enough of each reply to support the next turn.
+  text: z.string().trim().min(1).max(6000),
 });
 
 const requestSchema = z.object({
